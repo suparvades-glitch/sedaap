@@ -171,6 +171,24 @@ input:focus,textarea:focus{border-color:var(--blue);outline:0}
 #sheet.on{display:flex}
 #sheet>div{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:94vh;overflow:auto}
 #sheet img{width:100%;height:auto}
+/* ผิวนูน */
+body,#app{background:#E8EDF9}:root{--bg:#E8EDF9}
+.top{background:linear-gradient(#1A40C2,#0B2A9B);box-shadow:0 10px 20px -12px rgba(7,28,107,.75);position:relative;z-index:1}
+.card,.list,.posm,.plan,.shot,.snapd{border-color:#C6D1EC;background-image:linear-gradient(#fff,#F3F6FE);box-shadow:inset 0 1.5px 0 #fff,inset 0 -2px 0 #DCE4F7,0 1px 2px rgba(16,26,58,.10),0 5px 9px -2px rgba(16,26,58,.09),0 16px 26px -14px rgba(28,65,196,.36)}
+.card.now{border-color:var(--gold)}.shot.has{border-color:var(--green)}
+.btn{background:linear-gradient(#3E66E8,#1C41C4);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 3px 0 #12309B,0 12px 18px -9px rgba(28,65,196,.75)}
+.btn.out{background:linear-gradient(#EE4850,#C9151F);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 3px 0 #8E0B12,0 12px 18px -9px rgba(201,21,31,.75)}
+.btn.line,.pbar button,.mine button:not(.im),.opt button,.chips button,.qty button{background:linear-gradient(#fff,#E9EEFB);border:1px solid #B4C1E3;box-shadow:inset 0 1.5px 0 #fff,0 2px 0 #B4C1E3,0 6px 10px -5px rgba(28,65,196,.4)}
+.opt button[aria-pressed=true],.chips button[aria-pressed=true]{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0));box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+.btn:active,.pbar button:active,.mine button:active,.opt button:active,.chips button:active,.qty button:active,.pad button:active{transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(16,26,58,.25)}
+.btn[disabled]{background:#C9D1E6;box-shadow:none;transform:none}
+.card .go{background:linear-gradient(#3E66E8,#1C41C4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 #12309B}.card.now .go{background:linear-gradient(#FFD966,#F5B71E);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #C58A00}
+.dot.ok,.tick{background:linear-gradient(#22B573,#0B7A4B);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 4px 8px -2px rgba(11,122,75,.6)}
+.pad button:not(.del){background:linear-gradient(#fff,#DCE5FF);box-shadow:inset 0 1.5px 0 #fff,0 4px 0 #6F8CE6,0 12px 16px -8px rgba(0,0,0,.5)}
+.add{background:linear-gradient(#FFD966,#F5B71E);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #B98500}
+.login{background:radial-gradient(90% 60% at 50% 35%,#2D55E0,#0B2A9B 75%)}.login img{box-shadow:0 3px 5px rgba(0,0,0,.35),0 18px 30px -10px rgba(0,0,0,.6)}
+input[type=text],input[type=search],textarea,.qty input{border:1px solid #B4C1E3;background:#F1F4FD;box-shadow:inset 0 2px 4px rgba(16,26,58,.13)}
+.foot{background:linear-gradient(#fff,#F1F4FD);box-shadow:0 -8px 18px -12px rgba(28,65,196,.5)}.foot .btn{margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){.pin.bad{animation:none}#busy i{animation-duration:3s}}
 </style>
 </head>
@@ -210,8 +228,9 @@ async function post(fn,args){
 }
 const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)+'x';
 const store=no=>D.stores.find(s=>s.no===String(no))||{no,name:'สาขา '+no,target:0};
-const thai=n=>{const m=String(n).match(/^([^(]*)\((.+)\)\s*$/);return m?m[2]:n};
-const eng=n=>{const m=String(n).match(/^([^(]*)\((.+)\)\s*$/);return m?m[1].trim():''};
+const NAME=/^(.*?)\s*\(([^()]*[\u0E00-\u0E7F].*)\)\s*$/;   // ชื่ออังกฤษ (ชื่อไทย)
+const thai=n=>{const m=String(n).match(NAME);return m?m[2]:n};
+const eng=n=>{const m=String(n).match(NAME);return m?m[1].trim():''};
 const clock=t=>t?new Date(t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:TZ}):'';
 const today=()=>new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
 const span=(a,b)=>{const m=Math.max(0,Math.round((new Date(b)-new Date(a))/60000));return m<60?m+' นาที':Math.floor(m/60)+' ชม. '+(m%60)+' นาที'};
@@ -346,6 +365,9 @@ function locate(){
 const gps=()=>GPS.state==='ok'?'<div class="note ok"><span>ได้ตำแหน่งแล้ว คลาดเคลื่อนราว '+Math.round(GPS.acc)+' เมตร</span></div>'
   :GPS.state==='no'?'<div class="note warn"><span>ยังไม่ได้ตำแหน่ง เปิด GPS แล้วลองใหม่ หรือทำต่อได้เลย</span><button data-a="gps">ลองใหม่</button></div>'
   :'<div class="note"><span>กำลังหาตำแหน่ง ถ้ามีหน้าต่างถาม ให้กด “อนุญาต”</span></div>';
+/* พิกัดสาขาเป็นค่าประมาณ จึงเตือนอย่างเดียว ไม่ล็อก */
+const kmTo=s=>{if(GPS.state!=='ok'||!s||!s.lat||!s.lng)return null;const r=Math.PI/180,x=(GPS.lng-s.lng)*r*Math.cos(s.lat*r),y=(GPS.lat-s.lat)*r;return Math.sqrt(x*x+y*y)*6371};
+const farNote=s=>{const k=kmTo(s);return k!==null&&k>2?'<div class="note bad"><span>คุณอยู่ห่างสาขานี้ราว '+k.toFixed(1)+' กม. ตรวจว่าเลือกสาขาถูก ถ้าถูกแล้วทำต่อได้</span></div>':''};
 const place=()=>GPS.state==='ok'?{lat:GPS.lat,lng:GPS.lng,acc:GPS.acc}:null;
 
 /* ---------- หน้าจอ ---------- */
@@ -368,7 +390,7 @@ home(){
    list.map(s=>{const v=by[s.no],now=v&&v.status==='Open';return '<button class="card'+(now?' now':'')+'" data-a="open" data-k="'+esc(s.no)+'"><div class="who"><div><b>'+esc(thai(s.name))+'</b><span class="mute">Makro '+esc(s.no)+' '+esc(eng(s.name))+'</span></div>'+(now?'<span class="go">ทำต่อ</span>':v?'<span class="dot ok" aria-label="เสร็จแล้ว">'+I.ok+'</span>':'<span class="go">เช็คอิน</span>')+'</div>'+(v?punch(v.inAt,v.outAt):'')+'</button>'}).join('')+'</div>'},
 
 checkin(){const s=store(A.storeNo),p=entry.photo;
-  return head('เช็คอิน '+thai(s.name),'Makro '+s.no+' '+eng(s.name),'home')+'<div class="body">'+shot('in',p,'ถ่ายรูปหน้าร้าน','ให้เห็นป้ายหรือทางเข้าสาขา')+gps()+'</div><div class="foot"><button class="btn" data-a="checkin"'+(p&&GPS.state!=='wait'?'':' disabled')+'>'+(!p?'ถ่ายรูปก่อน แล้วเช็คอิน':GPS.state==='wait'?'รอตำแหน่งสักครู่':'เช็คอินเข้าสาขา')+'</button></div>'},
+  return head('เช็คอิน '+thai(s.name),'Makro '+s.no+' '+eng(s.name),'home')+'<div class="body">'+shot('in',p,'ถ่ายรูปหน้าร้าน','ให้เห็นป้ายหรือทางเข้าสาขา')+gps()+farNote(s)+'</div><div class="foot"><button class="btn" data-a="checkin"'+(p&&GPS.state!=='wait'?'':' disabled')+'>'+(!p?'ถ่ายรูปก่อน แล้วเช็คอิน':GPS.state==='wait'?'รอตำแหน่งสักครู่':'เช็คอินเข้าสาขา')+'</button></div>'},
 
 visit(){const s=store(V.storeNo),L=steps(),n=nextStep(),done=L.filter(x=>x.d()).length;
   return head(thai(s.name),done===L.length?'ทำครบแล้ว เช็คเอาท์ได้เลย':'Makro '+s.no+', เหลืออีก '+(L.length-done)+' อย่าง','home','<div class="steps" aria-hidden="true">'+L.map(x=>'<i class="'+(x.d()?'on':'')+'"></i>').join('')+'</div>')+
@@ -379,7 +401,7 @@ step(){const L=steps(),x=L[A.step],last=L.every((y,i)=>i===A.step||y.d());
   return head(x.t,thai(store(V.storeNo).name),'visit','<div class="steps" aria-hidden="true">'+L.map((y,i)=>'<i class="'+(i<=A.step?'on':'')+'"></i>').join('')+'</div>')+'<div class="body">'+FORM[x.id]()+'</div><div class="foot"><button class="btn" data-a="next">'+(last?'บันทึก':'บันทึก ไปต่อ')+'</button></div>'},
 
 out(){const s=store(V.storeNo);
-  return head('เช็คเอาท์ '+thai(s.name),'งานครบแล้ว ถ่ายรูปก่อนออก','visit')+'<div class="body">'+shot('out',F.out,'ถ่ายรูปชั้นวางหลังจัดเสร็จ','หรือหน้าร้านก่อนออก')+gps()+'<div class="list">'+steps().map((x,i)=>'<button class="row" data-a="step" data-k="'+i+'"><span class="dot ok">'+I.ok+'</span><span class="t"><b>'+x.t+'</b><span class="mute">'+esc(x.s())+'</span></span><span class="chev">แก้ไข</span></button>').join('')+'</div></div><div class="foot"><button class="btn out" data-a="finish"'+(F.out&&GPS.state!=='wait'?'':' disabled')+'>'+(!F.out?'ถ่ายรูปก่อน แล้วเช็คเอาท์':GPS.state==='wait'?'รอตำแหน่งสักครู่':'ส่งรายงานและเช็คเอาท์')+'</button></div>'},
+  return head('เช็คเอาท์ '+thai(s.name),'งานครบแล้ว ถ่ายรูปก่อนออก','visit')+'<div class="body">'+shot('out',F.out,'ถ่ายรูปชั้นวางหลังจัดเสร็จ','หรือหน้าร้านก่อนออก')+gps()+farNote(s)+'<div class="list">'+steps().map((x,i)=>'<button class="row" data-a="step" data-k="'+i+'"><span class="dot ok">'+I.ok+'</span><span class="t"><b>'+x.t+'</b><span class="mute">'+esc(x.s())+'</span></span><span class="chev">แก้ไข</span></button>').join('')+'</div></div><div class="foot"><button class="btn out" data-a="finish"'+(F.out&&GPS.state!=='wait'?'':' disabled')+'>'+(!F.out?'ถ่ายรูปก่อน แล้วเช็คเอาท์':GPS.state==='wait'?'รอตำแหน่งสักครู่':'ส่งรายงานและเช็คเอาท์')+'</button></div>'},
 
 done(){const v=A.done,s=store(v.storeNo),left=D.stores.filter(x=>!D.visits.some(y=>y.storeNo===x.no)).length;
   return head(thai(s.name),'Makro '+s.no,'home')+'<div class="body">'+(A.fresh?'<div class="tick">'+I.ok+'</div>':'')+'<h2 style="text-align:center">'+(A.fresh?'ส่งรายงานและเช็คเอาท์แล้ว':'สาขานี้เสร็จแล้ว')+'</h2><div class="card">'+punch(v.inAt,v.outAt).replace('"punch"','"punch solo"')+'</div><p class="mute" style="text-align:center">อยู่ในสาขา '+span(v.inAt,v.outAt)+'</p>'+saved(v)+'</div><div class="foot">'+(A.fresh?'<button class="btn" data-a="home">'+(left?'ไปสาขาถัดไป เหลือ '+left+' สาขา':'กลับหน้าแรก')+'</button>':'<button class="btn" data-a="home">กลับหน้าแรก</button><button class="txt" data-a="again" data-k="'+esc(v.storeNo)+'">เข้าสาขานี้อีกรอบ</button>')+'</div>'}
