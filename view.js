@@ -15,7 +15,7 @@ const STEP=[L('ถ่ายรูปชั้นวาง','Shelf photos and pla
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
 :root{color-scheme:light;--blue:#1C41C4;--deep:#0B2A9B;--tint:#EEF2FD;--red:#C00F18;--red-t:#FDECEC;--gold:#FFC62B;--gold-t:#FFF3CC;--green:#0B7A4B;--green-t:#E4F6ED;--ink:#101A3A;--mute:#566080;--line:#DFE5F3}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.5 'Anuphan Variable','Noto Sans Thai',system-ui,sans-serif}
+body{margin:0;background:#F7F9FE;color:var(--ink);font:500 16px/1.5 'Anuphan Variable','Noto Sans Thai',system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,5.4vw,25px);line-height:1.3;color:var(--deep)}h2{font-size:21px;line-height:1.35;color:var(--deep)}h3{font-size:17px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -29,14 +29,17 @@ header .r{display:flex;align-items:center;gap:12px}header img{width:54px;height:
 .f select,.f input{min-height:48px;width:100%;border:1.5px solid #B9C4E0;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink);font-size:16px;font-weight:600}
 .f button{min-height:48px;border:1.5px solid var(--blue);border-radius:10px;background:#fff;color:var(--blue);padding:0 18px;font-weight:600}
 .f button:disabled{border-color:var(--line);color:#7C86A3;cursor:default}
-main{padding:26px 0 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}main.dim{opacity:.45;pointer-events:none}
-.top4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px}
+.box{border:1.5px solid #B9C6E6;border-radius:16px;padding:18px;background:#fff;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:14px}.alb .pic{border:1.5px solid #B9C6E6;border-radius:14px;padding:8px 8px 12px}.ph0{aspect-ratio:1;border:2px dashed #C9D3EA;border-radius:14px}
+main{padding:20px 0 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}main.dim{opacity:.45;pointer-events:none}
+.top4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .top4 b{display:block;font-size:38px;line-height:1.2;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums}
 .sec>.hd{display:flex;gap:12px;align-items:center;margin-bottom:4px}.sec>.hd i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
-.sec>p.m{margin:0 0 16px 46px}
+.sec>p.m:not(.hd+p){margin-left:0}.sec>.hd+p.m{margin:0 0 16px 46px}
 
 /* แท่ง 3 มิติ: กล่องใสคือ 100% แท่งทึบคือค่าจริง */
-.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,30%),1fr));gap:26px 10px;padding-top:12px;align-items:start}.col .tag{white-space:normal;line-height:1.35}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(118px,30%),1fr));gap:26px 10px;padding-top:12px;align-items:start}.col .tag{white-space:normal;line-height:1.35}
 .col{border:0;background:none;padding:0;text-align:center;display:block;perspective:900px;min-width:0;cursor:default}
 .cub,.fil{position:absolute;left:0;bottom:0;width:48px;transform-style:preserve-3d}
 .hold{display:block;position:relative;width:48px;height:176px;margin:14px auto 26px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg);transition:transform .7s cubic-bezier(.2,.9,.3,1.2)}
@@ -45,14 +48,12 @@ main{padding:26px 0 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:44
 .hold s{position:absolute;left:0;top:0;width:48px;height:100%;text-decoration:none;backface-visibility:hidden}
 .hold s:nth-child(1){transform:translateZ(24px)}.hold s:nth-child(2){transform:rotateY(90deg) translateZ(24px)}.hold s:nth-child(3){transform:rotateY(-90deg) translateZ(24px)}
 .hold s:nth-child(4){height:48px;top:-24px;transform:rotateX(90deg)}
-.cub s{background:rgba(28,65,196,.055);border:1px solid rgba(28,65,196,.22);backface-visibility:visible}
+.cub s{background:rgba(28,65,196,.055);border:1px solid rgba(28,65,196,.38);backface-visibility:visible}
 .fil s:nth-child(1){background:linear-gradient(var(--a),var(--b))}.fil s:nth-child(2),.fil s:nth-child(3){background:var(--c)}.fil s:nth-child(4){background:var(--t)}
 .blue{--a:#3E66E8;--b:#1C41C4;--c:#12309B;--t:#8AA5FB}.green{--a:#22B573;--b:#0E8A55;--c:#0A6A41;--t:#7FE0B2}.gold{--a:#FFD25A;--b:#F2AE0B;--c:#C58A00;--t:#FFE9A8}.red{--a:#EE4850;--b:#C9151F;--c:#980D15;--t:#FBA3A8}
 .col b{display:block;font-size:25px;line-height:1.2;color:var(--deep);font-variant-numeric:tabular-nums}.col .nm{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:0 4px}
-.split{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:34px;align-items:start}.split .cols{grid-template-columns:repeat(3,1fr)}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
-
-.tw{overflow-x:auto;margin:0 -18px;padding:0 18px}table{border-collapse:collapse;width:100%;font-size:15px}
+.cols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(min-width:1000px){.cols.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.c5 .nm{font-size:15px}}
+.tw{overflow-x:auto;margin:6px -18px -8px;padding:0 18px}tr:last-child td{border-bottom:0}table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap}
 th,td{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -61,7 +62,7 @@ td .lk{padding:0;min-height:0;text-align:left}
 .tag.g{background:var(--green-t);color:#07573A}.tag.r{background:var(--red-t);color:#8E0B12}.tag.y{background:var(--gold-t);color:#5C4100}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px 12px}
 .pic{border:0;background:none;padding:0;text-align:left;font-size:15px;line-height:1.4;min-width:0}
-.pic img,.pic .ph{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--tint);margin-bottom:6px;color:var(--mute);font-size:14px}
+.pic .ph{border:1.5px dashed #B9C6E6}.pic:disabled{cursor:default;color:var(--mute)}.pic img,.pic .ph{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--tint);margin-bottom:6px;color:var(--mute);font-size:14px}
 .iss{padding:12px 0;border-bottom:1px solid var(--line)}
 .none{color:var(--mute);padding:6px 0}
 summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center}
@@ -70,7 +71,7 @@ summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display
 .count b{display:block;font-size:30px;line-height:1.2;color:var(--deep)}
 .tabs{display:flex;border-bottom:1.5px solid var(--line)}.tabs button{flex:1;background:none;border:0;min-height:48px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1.5px}.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
 main.sup{gap:18px}
-.st{border:1px solid var(--line);border-radius:16px;padding:16px}.st .h{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.st{border:1.5px solid #B9C6E6;border-radius:16px;padding:16px;background:#fff}.st .h{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
 .vis{border-top:1px solid var(--line);padding:12px 0}
 .v{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;background:none;border:0;text-align:left;padding:0 0 10px}
 .v .t{flex:1;min-width:0}.v .t b{display:block;color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.v .s{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
@@ -111,7 +112,7 @@ const planTag=s=>'<span class="tag '+(s===OK?'g':s===HALF?'y':'r')+'">'+planName
 const posmTag=s=>'<span class="tag '+({'มี':'g','ชำรุด':'y'}[s]||'r')+'">'+esc(tr(s))+'</span>';
 
 let pin='',D=null,err='',load=false;
-const today=()=>ymd(Date.now()),base=()=>({rg:'month',from:today().slice(0,8)+'01',to:today(),store:'',prov:''});
+const today=()=>ymd(Date.now()),base=()=>({tab:'sum',rg:'month',from:today().slice(0,8)+'01',to:today(),store:'',prov:''});
 let U=SUP?{from:today(),to:today(),tab:'team',st:''}:base();
 const box={get(){try{return localStorage.getItem(KEY)||''}catch(e){return''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
 const fromLink=()=>{try{return decodeURIComponent(location.hash.slice(1)).trim()}catch(e){return location.hash.slice(1)}};
@@ -124,29 +125,54 @@ async function call(fn,...args){
   return r.result;
 }
 let seq=0;
-async function refresh(){
-  const q=++seq;load=true;err='';draw();
-  try{const r=await call('viewData',U.from,U.to);if(q!==seq)return;D=r;if(!OPEN)box.set(pin)}
-  catch(e){if(q!==seq)return;err=e.message;if(!OPEN&&/รหัส/.test(err)){D=null;pin='';box.set('')}}
+const LAST='sedaap:v3:'+PAGE,sign=d=>JSON.stringify(Object.assign({},d,{updatedAt:0}));
+async function refresh(fresh){
+  const q=++seq,k=U.from+'|'+U.to;err='';
+  if(!D||D.from!==U.from||D.to!==U.to){
+    let c=null;try{c=JSON.parse(localStorage.getItem(LAST))}catch(e){}
+    D=c&&c.k===k&&(OPEN||c.p===pin)?c.D:D;
+  }
+  load=true;draw();
+  try{
+    const r=await call('viewData',U.from,U.to,fresh===true);if(q!==seq)return;
+    const same=D&&sign(D)===sign(r);D=r;if(!OPEN)box.set(pin);
+    try{localStorage.setItem(LAST,JSON.stringify({k,p:OPEN?'':pin,D:r}))}catch(e){}
+    load=false;if(same)return stamp();
+  }catch(e){if(q!==seq)return;err=e.message;if(!OPEN&&/รหัส/.test(err)){D=null;pin='';box.set('');try{localStorage.removeItem(LAST)}catch(x){}}}
   load=false;draw();
 }
+const head=()=>load?L('กำลังอัปเดตข้อมูล','Updating'):SUP?day(U.from,{weekday:'long',month:'long'})+', อัปเดต '+clock(D.updatedAt):day(U.from,{year:'numeric'})+(U.from===U.to?'':L(' ถึง ',' to ')+day(U.to,{year:'numeric'}))+L(', อัปเดต ',', updated ')+clock(D.updatedAt);
+const stale=()=>load&&D&&(D.from!==U.from||D.to!==U.to);
+function stamp(){const e=document.getElementById('when'),m=root.querySelector('main');if(e)e.textContent=head();if(m)m.classList.remove('dim')}
 
 /* รูป: โหลดทีละชุดเมื่อต้องแสดง */
-const pics={};let job=false;
-const pic=(id,cap)=>'<button class="pic" data-a="photo" data-k="'+esc(id||'')+'" data-cap="'+esc(cap.replace(/<[^>]+>/g,' '))+'">'+img(id)+cap+'</button>';
-const img=id=>pics[id]?'<img alt="" src="'+pics[id]+'">':'<span class="ph"'+(id?' data-p="'+esc(id)+'"':'')+'>'+(!id?L('ไม่มีรูป','No photo'):pics[id]===''?L('ไม่พบรูป','Photo not found'):L('กำลังโหลด','Loading'))+'</span>';
-async function fill(){
-  if(job)return;job=true;
-  try{for(;;){
-    const ids=[...new Set([...document.querySelectorAll('[data-p]')].map(e=>e.dataset.p).filter(i=>pics[i]===undefined))].slice(0,12);
-    if(!ids.length)break;
-    let r={};try{r=await call('viewPhotos',ids,false)}catch(e){}
-    ids.forEach(i=>{pics[i]=r[i]||'';document.querySelectorAll('[data-p="'+i+'"]').forEach(e=>e.outerHTML=img(i))});
-  }}finally{job=false}
+const pics={},want=new Set(),queue=new Set();let jobs=0;
+const local=k=>location.origin+location.pathname+'_pic/'+k;
+const cget=async k=>{try{const c=await caches.open('sedaap-pic'),x=await c.match(local(k));return x?URL.createObjectURL(await x.blob()):''}catch(e){return''}};
+const cput=async(k,b)=>{try{(await caches.open('sedaap-pic')).put(local(k),new Response(b))}catch(e){}};
+const toBlob=async d=>(await fetch(d)).blob();
+async function small(d){
+  if(d.length<70000)return toBlob(d);
+  const i=new Image();i.src=d;await i.decode();const k=Math.min(1,400/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.7));
 }
+const pic=(id,cap)=>'<button class="pic" data-a="photo" data-k="'+esc(id||'')+'" data-cap="'+esc(cap.replace(/<[^>]+>/g,' '))+'"'+(id?'':' disabled')+'>'+img(id)+cap+'</button>';
+const img=id=>pics[id]?'<img alt="" src="'+pics[id]+'">':'<span class="ph"'+(id?' data-p="'+esc(id)+'"':'')+'>'+(!id?L('ยังไม่มีรูป','No photo yet'):pics[id]===''?L('ไม่พบรูป','Photo not found'):L('กำลังโหลด','Loading'))+'</span>';
+const show=(i,u)=>{pics[i]=u;want.delete(i);document.querySelectorAll('[data-p="'+i+'"]').forEach(e=>e.outerHTML=img(i))};
+const near=new IntersectionObserver(a=>{let n=0;a.forEach(x=>{if(!x.isIntersecting)return;near.unobserve(x.target);const i=x.target.dataset.p;if(i&&pics[i]===undefined&&!want.has(i)){want.add(i);n++}});if(n)pull()},{rootMargin:'300px'});
+async function pull(){
+  for(const i of [...want])if(!queue.has(i)){queue.add(i);const u=await cget(i);if(u)show(i,u);else queue.add('?'+i)}
+  while(jobs<3){
+    const ids=[...want].filter(i=>queue.has('?'+i)&&!queue.has('*'+i)).slice(0,4);if(!ids.length)return;
+    ids.forEach(i=>queue.add('*'+i));jobs++;
+    call('viewPhotos',ids,false).catch(()=>({})).then(async r=>{for(const i of ids){try{if(!r[i])throw 0;const b=await small(r[i]);cput(i,b);show(i,URL.createObjectURL(b))}catch(e){show(i,'')}}jobs--;pull()});
+  }
+}
+const fill=()=>document.querySelectorAll('[data-p]').forEach(e=>near.observe(e));
 let back=null;
 function open(t,h){if(!dlg.classList.contains('on'))back=document.activeElement;dlg.firstChild.innerHTML='<div class="top"><h2>'+t+'</h2><button class="lk" data-a="close">'+L('ปิด','Close')+'</button></div>'+h;dlg.classList.add('on');dlg.firstChild.scrollTop=0;dlg.querySelector('[data-a=close]').focus();fill()}
-function close(){dlg.classList.remove('on');if(back&&back.isConnected)back.focus()}
+let album='';
+function close(){album='';dlg.classList.remove('on');if(back&&back.isConnected)back.focus()}
 
 const oosText=x=>esc(x.sku)+(x.reason||x.action?' <span class="m">'+esc(tr(x.reason))+(x.action?L(', แก้ไข: ',', action: ')+esc(x.action):'')+'</span>':'');
 const issText=x=>'<b>'+esc(tr(x.type))+'</b> '+esc(x.detail)+(x.action?' <span class="m">'+L('อยากให้ช่วย: ','Support needed: ')+esc(x.action)+'</span>':'');
@@ -163,19 +189,30 @@ function visitHtml(v){
   '<div class="io" style="margin-top:14px">'+pic(v.inPhoto,'เช็คอิน '+clock(v.inAt))+pic(v.outPhoto,'เช็คเอาท์ '+(clock(v.outAt)||'--:--'))+'</div>'+(r?reportHtml(r):v.status==='Open'?'<p class="m" style="margin-top:14px">รายงานจะขึ้นหลังเช็คเอาท์</p>':'');
 }
 
+/* ---------- แกลเลอรี: 1 อัลบั้มต่อ 1 สาขา ---------- */
+function albums(){
+  const o={},put=(no,name,id,cap,at)=>{if(id)(o[no]=o[no]||{no,name:nm(name),list:[]}).list.push({id,cap,at})},w=(t,at)=>'<b>'+t+'</b><br><span class="m">'+(SUP?'':day(at)+' ')+clock(at)+'</span>';
+  if(SUP)D.visits.filter(v=>v.status!=='Cancelled').forEach(v=>{put(v.storeNo,v.store,v.inPhoto,w('เช็คอิน',v.inAt),v.inAt);const r=D.reports.find(x=>x.id===v.reportId);if(r&&r.plan)put(v.storeNo,v.store,r.plan.photo,w('ชั้นวาง',r.at),r.at);put(v.storeNo,v.store,v.outPhoto,w('เช็คเอาท์',v.outAt),v.outAt)});
+  else rows().forEach(r=>r.plan&&put(r.storeNo,r.store,r.plan.photo,w(planName(r.plan.status),r.at),r.at));
+  return Object.values(o).map(a=>{if(!SUP)a.list.sort(last);return a}).sort((a,b)=>a.name.localeCompare(b.name,L('th','en')));
+}
+const galleryHtml=()=>{const A=albums();return '<section class="box"><h2>'+L('แกลเลอรีรูป','Photo gallery')+'</h2><p class="m">'+(A.length?L('แตะสาขาเพื่อดูรูปทั้งหมด','Select a store to see all of its photos'):L('รูปจะขึ้นที่นี่ แยกตามสาขา หลังน้องส่งรายงาน','Photos appear here by store once reports are submitted'))+'</p><div class="alb">'+(A.map(a=>'<button class="pic" data-a="album" data-k="'+esc(a.no)+'">'+img(a.list[0].id)+'<b>'+esc(a.name)+'</b><br><span class="m">'+a.list.length+L(' รูป',a.list.length===1?' photo':' photos')+'</span></button>').join('')||'<span class="ph0"></span>'.repeat(4))+'</div></section>'};
+const tabs=(on,a)=>'<div class="tabs">'+a.map(x=>'<button data-a="tab" data-k="'+x[0]+'" aria-pressed="'+(on===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+
 /* ---------- ซุป ---------- */
 const NAME={idle:'ยังไม่เข้า',now:'อยู่ในสาขา',went:'ออกแล้ว'};
 function supMain(){
   const T=D.staff.map(n=>{const all=D.visits.filter(v=>v.staff===n).sort((a,b)=>a.inAt<b.inAt?1:-1),vs=all.filter(v=>v.status!=='Cancelled');return{n,all,vs,s:vs.some(v=>v.status==='Open')?'now':vs.length?'went':'idle',own:D.stores.filter(s=>s.staff.toLowerCase()===n.toLowerCase()).length}});
   const iss=D.reports.filter(r=>r.issues.length||r.oos.length),now=U.from===today();
   let h='<div class="count">'+Object.keys(NAME).map(k=>'<button data-a="st" data-k="'+k+'" aria-pressed="'+(U.st===k)+'"><b>'+T.filter(t=>t.s===k).length+'</b>'+NAME[k]+'</button>').join('')+'</div>'+
-  '<div class="tabs">'+[['team','น้อง '+T.length+' คน'],['iss','ต้องตาม '+iss.length+' สาขา']].map(x=>'<button data-a="tab" data-k="'+x[0]+'" aria-pressed="'+(U.tab===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+  tabs(U.tab,[['team','น้อง '+T.length+' คน'],['iss','ต้องตาม '+iss.length],['pic','แกลเลอรีรูป']]);
+  if(U.tab==='pic')return h+galleryHtml();
   if(U.tab==='team')h+=T.filter(t=>!U.st||t.s===U.st).map(t=>'<section class="st"><div class="h"><h3>'+esc(t.n)+'</h3><span class="tag '+({now:'y',idle:'r',went:'g'}[t.s])+'">'+NAME[t.s]+'</span></div>'+
     t.all.map(v=>{const r=D.reports.find(x=>x.id===v.reportId);return '<div class="vis"><button class="v" data-a="visit" data-k="'+esc(v.id)+'"><span class="t"><b>'+esc(nm(v.store))+'</b><span class="s">'+
       (v.status==='Cancelled'?'<span class="tag">ยกเลิก</span>':v.status==='Open'?'<span class="tag y">'+(now?'อยู่มาแล้ว '+dur(mins(v)):'ไม่ได้เช็คเอาท์')+'</span>':'<span class="tag">'+dur(mins(v))+'</span>')+
       (r?(r.plan?planTag(r.plan.status):'')+(r.oos.length?'<span class="tag r">สินค้าหมด '+r.oos.length+'</span>':'')+(r.issues.length?'<span class="tag r">ปัญหา '+r.issues.length+'</span>':''):'')+'</span></span></button><div class="io">'+pic(v.inPhoto,'เช็คอิน '+clock(v.inAt))+pic(v.outPhoto,'เช็คเอาท์ '+(clock(v.outAt)||'--:--'))+'</div></div>'}).join('')+
-    (t.all.length?'':'<p class="m">ดูแล '+t.own+' สาขา '+(now?'วันนี้ยังไม่เช็คอิน':'ไม่ได้เช็คอินวันนี้')+'</p>')+'</section>').join('')||'<p class="none">ไม่มีน้องในกลุ่มนี้</p>';
-  else h+=iss.map(r=>'<div class="iss"><button class="lk" style="padding:0" data-a="report" data-k="'+esc(r.id)+'">'+esc(nm(r.store))+'</button> <span class="m">'+esc(r.staff)+' '+clock(r.at)+' น.</span>'+r.issues.map(x=>'<p>'+issText(x)+'</p>').join('')+(r.oos.length?'<p><b>สินค้าหมด</b> '+r.oos.map(oosText).join(', ')+'</p>':'')+'</div>').join('')||'<p class="none">ยังไม่มีสินค้าหมดหรือปัญหาที่น้องแจ้ง</p>';
+    (t.all.length?'':'<div class="vis"><p class="m" style="padding-bottom:10px">ดูแล '+t.own+' สาขา '+(now?'วันนี้ยังไม่เช็คอิน':'ไม่ได้เช็คอินวันนี้')+'</p><div class="io">'+pic('','เช็คอิน --:--')+pic('','เช็คเอาท์ --:--')+'</div></div>')+'</section>').join('')||'<p class="none">ไม่มีน้องในกลุ่มนี้</p>';
+  else h+='<section class="box">'+(iss.map(r=>'<div class="iss"><button class="lk" style="padding:0" data-a="report" data-k="'+esc(r.id)+'">'+esc(nm(r.store))+'</button> <span class="m">'+esc(r.staff)+' '+clock(r.at)+' น.</span>'+r.issues.map(x=>'<p>'+issText(x)+'</p>').join('')+(r.oos.length?'<p><b>สินค้าหมด</b> '+r.oos.map(oosText).join(', ')+'</p>':'')+'</div>').join('')||'<p class="none">ยังไม่มีสินค้าหมดหรือปัญหาที่น้องแจ้ง</p>')+'</section>';
   return h;
 }
 
@@ -183,37 +220,34 @@ function supMain(){
 const was={};
 /* v = 0-100, start = ค่าที่แท่งเริ่มก่อนขยับ */
 const col=(k,v,label,name,sub,tone,start)=>'<button class="col" data-a="spin" aria-label="'+esc(name+' '+label+(sub?' '+sub.replace(/<[^>]+>/g,''):''))+'"><span class="hold"><span class="cub"><s></s><s></s><s></s><s></s></span>'+(v?'<span class="fil '+tone+'" data-h="'+v+'" data-id="'+esc(k)+'" style="--h:'+(was[k]??start)+'%"><s></s><s></s><s></s><s></s></span>':'')+'</span><b>'+label+'</b><span class="nm">'+esc(name)+'</span>'+(sub?'<span class="m">'+sub+'</span>':'')+'</button>';
-const sec=(i,note,body)=>'<section class="sec"><div class="hd"><i>'+(i+1)+'</i><h2>'+STEP[i]+'</h2></div><p class="m">'+note+'</p>'+body+'</section>';
+const sec=(i,note,body)=>'<section class="sec box"><div class="hd"><i>'+(i+1)+'</i><h2>'+STEP[i]+'</h2></div><p class="m">'+note+'</p>'+body+'</section>';
 const pass=x=>(!U.store||(x.storeNo||x.no)===U.store)&&(!U.prov||(D.stores.find(s=>s.no===(x.storeNo||x.no))||x).province===U.prov);
 const rows=()=>D.reports.filter(pass);
 function dashMain(){
-  const R=rows(),S=D.stores.filter(pass),G=by(R,r=>r.storeNo),went=S.filter(s=>G[s.no]).length,miss=S.filter(s=>!G[s.no]),n=R.length,rep=c=>L('จาก '+num(c)+' รายงาน','from '+num(c)+' report'+(c===1?'':'s'));
+  const R=rows(),S=D.stores.filter(pass),G=by(R,r=>r.storeNo),went=S.filter(s=>G[s.no]).length,n=R.length,NO=L('ยังไม่มีข้อมูล','No data yet'),rep=c=>c?L('จาก '+num(c)+' รายงาน','from '+num(c)+' report'+(c===1?'':'s')):L('ยังไม่มีข้อมูล','no data yet');
   const chk=sum(R,r=>r.checked),oos=sum(R,r=>r.oos.length),iss=R.flatMap(r=>r.issues.map(x=>({r,x})));
-  let h='<div class="top4">'+[[L('สาขาที่เข้าแล้ว','Stores visited'),num(went),L('จาก ','of ')+num(S.length)+L(' สาขา',' stores')],[L('รายงานที่ส่ง','Reports submitted'),num(n),L('ฉบับ','in this period')],['OSA',pct(chk-oos,chk),L('สินค้าพร้อมขายเฉลี่ย','average on-shelf availability')],[STEP[3],num(iss.length),L('เรื่อง','in this period')]].map(x=>'<div><span class="m">'+x[0]+'</span><b>'+x[1]+'</b><span class="m">'+x[2]+'</span></div>').join('')+'</div>';
-  if(!n)h+='<div><h2>'+L('ยังไม่มีรายงานในช่วงนี้','No reports for this selection yet')+'</h2><p class="m">'+L('ลองเลือกช่วงวันที่ให้กว้างขึ้น หรือกดล้างตัวเลือก','Try a wider date range, or clear the filters.')+'</p></div>';
-  else{
-    /* 1 */
-    const pl=R.filter(r=>r.plan),pc=k=>pl.filter(r=>k===2?![OK,HALF].includes(r.plan.status):r.plan.status===[OK,HALF][k]).length;
-    const ph=pl.filter(r=>r.plan.photo).sort(last);
-    h+=sec(0,L('ชั้นวางตรงตามแบบแค่ไหน ','How closely shelves match the planogram, ')+rep(pl.length),'<div class="split"><div class="cols">'+[[OK,'green'],[HALF,'gold'],['x','red']].map((x,k)=>col('p'+k,P(pc(k),pl.length),pct(pc(k),pl.length),planName(x[0]),num(pc(k))+L(' รายงาน',pc(k)===1?' report':' reports'),x[1],0)).join('')+'</div><div class="pics">'+ph.slice(0,8).map(r=>pic(r.plan.photo,'<b>'+esc(nm(r.store))+'</b><br><span class="m">'+day(r.at)+' '+clock(r.at)+'</span>')).join('')+'</div></div>'+(ph.length>8?'<button class="lk" data-a="allpics" style="margin-top:8px">'+L('ดูรูปทั้งหมด '+ph.length+' รูป','View all '+ph.length+' photos')+'</button>':''));
-    /* 2 OSA รายสินค้า */
-    const seen={},out={};R.forEach(r=>{(r.skus||[]).forEach(k=>seen[k]=(seen[k]||0)+1);r.oos.forEach(x=>out[x.sku]=(out[x.sku]||0)+1)});
-    const sk=[...new Set((D.sku||[]).concat(Object.keys(seen)))];
-    h+=sec(1,L('แต่ละสินค้าเริ่มที่ 100% และลดลงเมื่อพบว่าหมด ','Each product starts at 100% and drops when it is found out of stock, ')+rep(n),'<div class="cols">'+sk.map(k=>{const c=seen[k]||0,o=out[k]||0,v=P(c-o,c);return col('s'+k,v,v===null?'-':v+'%',k,!c?L('ยังไม่ได้เช็ค','Not checked yet'):o?'<span class="tag r">'+L('หมด '+o+' จาก '+c+' ครั้ง','Out '+o+' of '+c+' checks')+'</span>':L('มีครบทุกครั้ง','Always available'),'blue',100)}).join('')+'</div>');
-    /* 3 */
-    const po=by(R.flatMap(r=>r.posm),x=>x[0]);
-    h+=sec(2,L('ชิ้นงานที่มีและอยู่ในสภาพดี ','Materials in place and in good condition, ')+rep(n),Object.keys(po).length?'<div class="cols">'+Object.entries(po).map(([k,a])=>{const c=t=>a.filter(x=>x[1]===t).length;return col('m'+k,P(c('มี'),a.length),pct(c('มี'),a.length),k,[c('ชำรุด')&&'<span class="tag y">'+tr('ชำรุด')+' '+c('ชำรุด')+'</span>',c('ไม่มี')&&'<span class="tag r">'+tr('ไม่มี')+' '+c('ไม่มี')+'</span>'].filter(Boolean).join(' ')||L('ครบทุกครั้ง','Always in place'),'blue',0)}).join('')+'</div>':'<p class="none">'+L('ยังไม่มีข้อมูล','No data yet')+'</p>');
-    /* 4 */
-    const ty=Object.entries(by(iss,x=>x.x.type)).sort((a,b)=>b[1].length-a[1].length);
-    h+=sec(3,num(iss.length)+L(' เรื่อง ',' issue'+(iss.length===1?'':'s')+' ')+rep(n),iss.length?'<div class="split"><div class="cols">'+ty.map(([k,a])=>col('i'+k,Math.round(a.length/ty[0][1].length*100),num(a.length),tr(k),'','red',0)).join('')+'</div><div>'+iss.sort((a,b)=>last(a.r,b.r)).slice(0,8).map(({r,x})=>'<div class="iss">'+issText(x)+'<br><span class="m">'+esc(nm(r.store))+', '+day(r.at)+'</span></div>').join('')+(iss.length>8?'<p class="m" style="padding-top:10px">'+L('แสดง 8 เรื่องล่าสุด ดูทั้งหมดได้ในไฟล์ดาวน์โหลด','Showing the latest 8. The full list is in the download.')+'</p>':'')+'</div></div>':'<p class="none">'+L('ไม่มีปัญหาที่แจ้งในช่วงนี้','No issues reported in this period')+'</p>');
-    /* รายสาขา */
-    h+='<section><h2>'+L('ผลรายสาขา','Results by store')+'</h2><div class="tw"><table><thead><tr><th>'+L('สาขา','Store')+'</th><th>'+L('ล่าสุด','Latest report')+'</th><th>'+L('ชั้นวางล่าสุด','Latest shelf status')+'</th><th class="n">OSA</th><th class="n">POSM</th><th class="n">'+L('ปัญหา','Issues')+'</th></tr></thead><tbody>'+Object.values(G).map(a=>a.sort(last)).sort((a,b)=>last(a[0],b[0])).map(a=>{const r=a[0],c=sum(a,x=>x.checked),p=a.flatMap(x=>x.posm),i=sum(a,x=>x.issues.length);return '<tr><td><button class="lk" data-a="store" data-k="'+esc(r.storeNo)+'">'+esc(nm(r.store))+'</button><br><span class="m">Makro '+esc(r.storeNo)+' '+esc(r.province)+'</span></td><td style="white-space:nowrap">'+day(r.at)+'<br><span class="m">'+a.length+L(' รายงาน',a.length===1?' report':' reports')+'</span></td><td>'+(r.plan?planTag(r.plan.status):'-')+'</td><td class="n">'+pct(c-sum(a,x=>x.oos.length),c)+'</td><td class="n">'+pct(p.filter(x=>x[1]==='มี').length,p.length)+'</td><td class="n">'+(i?'<span class="tag r">'+i+'</span>':'0')+'</td></tr>'}).join('')+'</tbody></table></div></section>';
-  }
+  let h=tabs(U.tab,[['sum',L('ภาพรวม','Overview')],['pic',L('แกลเลอรีรูป','Photo gallery')]]);
+  if(U.tab==='pic')return h+galleryHtml();
+  h+='<div class="top4">'+[[L('สาขาที่เข้าแล้ว','Stores visited'),num(went),L('จาก ','of ')+num(S.length)+L(' สาขา',' stores')],[L('รายงานที่ส่ง','Reports submitted'),num(n),L('ฉบับ','in this period')],['OSA',pct(chk-oos,chk),L('สินค้าพร้อมขายเฉลี่ย','average on-shelf availability')],[STEP[3],num(iss.length),L('เรื่อง','in this period')]].map(x=>'<div class="box"><span class="m">'+x[0]+'</span><b>'+x[1]+'</b><span class="m">'+x[2]+'</span></div>').join('')+'</div><div class="grid2">';
+  /* 1 */
+  const pl=R.filter(r=>r.plan),pc=k=>pl.filter(r=>k===2?![OK,HALF].includes(r.plan.status):r.plan.status===[OK,HALF][k]).length,ph=pl.filter(r=>r.plan.photo).length;
+  h+=sec(0,L('ชั้นวางตรงตามแบบแค่ไหน ','How closely shelves match the planogram, ')+rep(pl.length),'<div class="cols c3">'+[[OK,'green'],[HALF,'gold'],['x','red']].map((x,k)=>col('p'+k,P(pc(k),pl.length),pct(pc(k),pl.length),planName(x[0]),pl.length?num(pc(k))+L(' รายงาน',pc(k)===1?' report':' reports'):'',x[1],0)).join('')+'</div>'+(ph?'<button class="lk" data-a="gallery">'+L('ดูรูปชั้นวาง '+ph+' รูป','View '+ph+' shelf photo'+(ph===1?'':'s'))+'</button>':''));
+  /* 2 OSA รายสินค้า */
+  const seen={},out={};R.forEach(r=>{(r.skus||[]).forEach(k=>seen[k]=(seen[k]||0)+1);r.oos.forEach(x=>out[x.sku]=(out[x.sku]||0)+1)});
+  const sk=[...new Set((D.sku||[]).concat(Object.keys(seen)))];
+  h+=sec(1,L('แต่ละสินค้าเริ่มที่ 100% ลดลงเมื่อพบว่าหมด ','Each product starts at 100% and drops when out of stock, ')+rep(n),'<div class="cols">'+sk.map(k=>{const c=seen[k]||0,o=out[k]||0,v=P(c-o,c);return col('s'+k,v,v===null?'-':v+'%',k,!c?NO:o?'<span class="tag r">'+L('หมด '+o+' จาก '+c+' ครั้ง','Out '+o+' of '+c+' checks')+'</span>':L('มีครบทุกครั้ง','Always available'),'blue',100)}).join('')+'</div>');
+  /* 3 */
+  const po=by(R.flatMap(r=>r.posm),x=>x[0]);
+  h+=sec(2,L('ชิ้นงานที่มีและอยู่ในสภาพดี ','Materials in place and in good condition, ')+rep(n),'<div class="cols">'+[...new Set((D.posm||[]).concat(Object.keys(po)))].map(k=>{const a=po[k]||[],c=t=>a.filter(x=>x[1]===t).length;return col('m'+k,P(c('มี'),a.length),pct(c('มี'),a.length),k,!a.length?NO:[c('ชำรุด')&&'<span class="tag y">'+tr('ชำรุด')+' '+c('ชำรุด')+'</span>',c('ไม่มี')&&'<span class="tag r">'+tr('ไม่มี')+' '+c('ไม่มี')+'</span>'].filter(Boolean).join(' ')||L('ครบทุกครั้ง','Always in place'),'blue',0)}).join('')+'</div>');
+  /* 4 */
+  const tc=by(iss,x=>x.x.type),ty=[...new Set(['สินค้า','โปรโมชั่น','ราคา','พื้นที่ Shelf / Display','อื่น ๆ'].concat(Object.keys(tc)))],tm=Math.max(1,...ty.map(k=>(tc[k]||[]).length));
+  h+=sec(3,num(iss.length)+L(' เรื่อง ',' issue'+(iss.length===1?'':'s')+' ')+(n?rep(n):''),'<div class="cols c5">'+ty.map(k=>{const c=(tc[k]||[]).length;return col('i'+k,Math.round(c/tm*100),num(c),tr(k),'','red',0)}).join('')+'</div>'+iss.sort((a,b)=>last(a.r,b.r)).slice(0,3).map(({r,x})=>'<div class="iss">'+issText(x)+'<br><span class="m">'+esc(nm(r.store))+', '+day(r.at)+'</span></div>').join('')+(iss.length>3?'<p class="m" style="padding-top:10px">'+L('แสดง 3 เรื่องล่าสุด ดูทั้งหมดได้ในไฟล์ดาวน์โหลด','Showing the latest 3. The full list is in the download.')+'</p>':''));
+  /* รายสาขา: ขึ้นครบทุกสาขา */
+  h+='</div><section class="box"><h2>'+L('ผลรายสาขา','Results by store')+'</h2><div class="tw"><table><thead><tr><th>'+L('สาขา','Store')+'</th><th>'+L('ล่าสุด','Latest report')+'</th><th>'+L('ชั้นวางล่าสุด','Latest shelf status')+'</th><th class="n">OSA</th><th class="n">POSM</th><th class="n">'+L('ปัญหา','Issues')+'</th></tr></thead><tbody>'+S.map(s=>({s,a:(G[s.no]||[]).sort(last)})).sort((x,y)=>x.a.length&&y.a.length?last(x.a[0],y.a[0]):y.a.length-x.a.length).map(({s,a})=>{const r=a[0],c=sum(a,x=>x.checked),p=a.flatMap(x=>x.posm),i=sum(a,x=>x.issues.length),no='<span class="m">-</span>';return '<tr><td>'+(r?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+esc(nm(s.name))+'</button>':'<b>'+esc(nm(s.name))+'</b>')+'<br><span class="m">Makro '+esc(s.no)+' '+esc(s.province)+'</span></td><td style="white-space:nowrap">'+(r?day(r.at)+'<br><span class="m">'+a.length+L(' รายงาน',a.length===1?' report':' reports')+'</span>':'<span class="tag">'+L('ยังไม่เข้า','Not visited')+'</span>')+'</td><td>'+(r&&r.plan?planTag(r.plan.status):no)+'</td><td class="n">'+(r?pct(c-sum(a,x=>x.oos.length),c):no)+'</td><td class="n">'+(r?pct(p.filter(x=>x[1]==='มี').length,p.length):no)+'</td><td class="n">'+(!r?no:i?'<span class="tag r">'+i+'</span>':'0')+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   if(!CLIENT){
     const V=D.visits.filter(v=>v.status!=='Cancelled'&&pass(v)),T=D.staff.map(n=>{const vs=V.filter(v=>v.staff===n),dn=vs.filter(v=>v.outAt),mine=S.filter(s=>s.staff.toLowerCase()===n.toLowerCase());return{n,mine,vs,hit:mine.filter(s=>vs.some(v=>v.storeNo===s.no)).length,avg:dn.length?Math.round(sum(dn,mins)/dn.length):null,bad:vs.filter(v=>!v.outAt&&ymd(v.inAt)<today()).length}}).filter(t=>t.mine.length||t.vs.length);
-    h+='<section><h2>เช็คอินและเช็คเอาท์ของน้อง</h2><div class="tw"><table><thead><tr><th>พนักงาน</th><th class="n">เช็คอิน</th><th class="n">สาขาที่เข้าแล้ว</th><th class="n">เวลาเฉลี่ยต่อสาขา</th><th class="n">ลืมเช็คเอาท์</th></tr></thead><tbody>'+T.map(t=>'<tr><td>'+esc(t.n)+'</td><td class="n">'+t.vs.length+'</td><td class="n">'+t.hit+' / '+t.mine.length+'</td><td class="n">'+(t.avg===null?'-':dur(t.avg))+'</td><td class="n">'+(t.bad?'<span class="tag r">'+t.bad+'</span>':'0')+'</td></tr>').join('')+'</tbody></table></div></section>';
+    h+='<section class="box"><h2>เช็คอินและเช็คเอาท์ของน้อง</h2><div class="tw"><table><thead><tr><th>พนักงาน</th><th class="n">เช็คอิน</th><th class="n">สาขาที่เข้าแล้ว</th><th class="n">เวลาเฉลี่ยต่อสาขา</th><th class="n">ลืมเช็คเอาท์</th></tr></thead><tbody>'+T.map(t=>'<tr><td>'+esc(t.n)+'</td><td class="n">'+t.vs.length+'</td><td class="n">'+t.hit+' / '+t.mine.length+'</td><td class="n">'+(t.avg===null?'-':dur(t.avg))+'</td><td class="n">'+(t.bad?'<span class="tag r">'+t.bad+'</span>':'0')+'</td></tr>').join('')+'</tbody></table></div></section>';
   }
-  if(miss.length&&!U.store)h+='<details><summary>'+L('สาขาที่ยังไม่ได้เข้า '+miss.length+' สาขา',miss.length+' stores not visited in this period')+'</summary><p>'+miss.map(s=>esc(nm(s.name))).join(', ')+'</p></details>';
   return h;
 }
 
@@ -228,7 +262,7 @@ function filters(){
    '<button data-a="clear"'+(clean?' disabled':'')+'>'+L('ล้างตัวเลือก','Clear filters')+'</button><button data-a="csv">'+L('ดาวน์โหลด','Download')+'</button>';
 }
 function draw(){
-  const logo='<img src="icon-512.png" alt="Mi Sedaap">';
+  const logo='<img src="icon-192.png" alt="Mi Sedaap">';
   if(!D){
     if(load){root.innerHTML='<div class="mid"><div class="wait">'+logo+'</div><p role="status">'+L('กำลังเปิดข้อมูล','Loading data')+'</p></div>';return}
     if(OPEN){root.innerHTML='<div class="mid">'+logo+'<p role="alert">'+esc(err)+'</p><button class="btn" data-a="reload">'+L('ลองอีกครั้ง','Try again')+'</button></div>';return}
@@ -237,7 +271,7 @@ function draw(){
     root.querySelector('#code').focus();return;
   }
   const f=document.activeElement,fk=f&&f.dataset&&f.dataset.c;
-  root.innerHTML='<header><div class="wrap"><div class="r"><img src="icon-192.png" alt="Mi Sedaap"><div><h1>'+TITLE+'</h1><p class="m">'+(load?L('กำลังโหลดข้อมูล','Loading data'):SUP?day(U.from,{weekday:'long',month:'long'}):day(U.from,{year:'numeric'})+(U.from===U.to?'':L(' ถึง ',' to ')+day(U.to,{year:'numeric'}))+L(', อัปเดต ',', updated ')+clock(D.updatedAt))+'</p></div><button class="lk" data-a="reload">'+L('โหลดใหม่','Refresh')+'</button>'+(OPEN?'':'<button class="lk" data-a="logout">ออก</button>')+'</div><div class="f">'+filters()+'</div></div></header><div class="wrap"><main class="'+(SUP?'sup ':'')+(load?'dim':'')+'">'+(err?'<p class="err" role="alert">'+esc(err)+'</p>':'')+(SUP?supMain():dashMain())+'</main></div>';
+  root.innerHTML='<header><div class="wrap"><div class="r"><img src="icon-192.png" alt="Mi Sedaap"><div><h1>'+TITLE+'</h1><p class="m" id="when">'+head()+'</p></div><button class="lk" data-a="reload">'+L('โหลดใหม่','Refresh')+'</button>'+(OPEN?'':'<button class="lk" data-a="logout">ออก</button>')+'</div><div class="f">'+filters()+'</div></div></header><div class="wrap"><main class="'+(SUP?'sup ':'')+(stale()?'dim':'')+'">'+(err?'<p class="err" role="alert">'+esc(err)+'</p>':'')+(SUP?supMain():dashMain())+'</main></div>';
   if(fk){const e=root.querySelector('[data-c="'+fk+'"]');if(e)e.focus({preventScroll:true})}
   grow();fill();
 }
@@ -252,19 +286,21 @@ const ACT={
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},who=CLIENT?[]:['พนักงาน'];
   const T=[[...L(['วันที่','เวลา','เลขสาขา','สาขา','จังหวัด'],['Date','Time','Store no.','Store','Province']),...who,...L(['การจัดเรียง','หมายเหตุ','สินค้าที่เช็ค','สินค้าหมด','OSA','รายการที่หมด','ป้ายและสื่อ','ปัญหา'],['Planogram','Remark','Products checked','Out of stock','OSA','Out-of-stock products','POSM','Issues'])]].concat(A.map(r=>[ymd(r.at),clock(r.at),r.storeNo,nm(r.store),r.province,...(CLIENT?[]:[r.staff]),r.plan?planName(r.plan.status):'',r.plan?r.plan.remark:'',r.checked,r.oos.length,pct(r.checked-r.oos.length,r.checked),r.oos.map(x=>x.sku+(x.reason?' ('+tr(x.reason)+')':'')).join(', '),r.posm.map(x=>x[0]+': '+tr(x[1])).join(', '),r.issues.map(x=>tr(x.type)+': '+x.detail).join(', ')]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Sedaap report '+U.from+' to '+U.to+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
- reload:refresh,close,logout(){pin='';D=null;err='';box.set('');history.replaceState(null,'',location.pathname);draw()},
- clear(){const same=U.rg==='month';U=base();same?draw():refresh()},
+ reload(){refresh(true)},close,logout(){pin='';D=null;err='';box.set('');history.replaceState(null,'',location.pathname);draw()},
+ clear(){const same=U.rg==='month',t=U.tab;U=base();U.tab=t;same?draw():refresh()},
  spin(k,b){b.classList.toggle('on')},
  day(k){U.from=U.to=add(U.from,+k);refresh()},today(){U.from=U.to=today();refresh()},
  st(k){U.st=U.st===k?'':k;U.tab='team';draw()},tab(k){U.tab=k;draw()},
  visit(k){const v=D.visits.find(x=>x.id===k);open(esc(nm(v.store)),visitHtml(v))},
  report(k){const r=D.reports.find(x=>x.id===k),v=D.visits&&D.visits.find(x=>x.reportId===k);open(esc(nm(r.store)),v?visitHtml(v):reportHtml(r))},
  store(k){const A=rows().filter(r=>r.storeNo===k).sort(last);open(esc(nm(A[0].store)),A.slice(0,10).map(r=>'<h3 style="margin-top:18px">'+day(r.at,{weekday:'long'})+' '+clock(r.at)+(r.staff?' <span class="m">'+esc(r.staff)+'</span>':'')+'</h3>'+reportHtml(r)).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 0">'))},
- allpics(){open(STEP[0],'<div class="pics" style="margin-top:14px">'+rows().filter(r=>r.plan&&r.plan.photo).sort(last).slice(0,60).map(r=>pic(r.plan.photo,'<b>'+esc(nm(r.store))+'</b><br><span class="m">'+day(r.at)+' '+clock(r.at)+'</span>')).join('')+'</div>')},
  async photo(k,b){
-  if(!k)return;open(esc(b.dataset.cap),'<img class="big" alt="" src="'+(pics[k]||'')+'"><p class="none" id="pl">'+L('กำลังโหลดรูปใหญ่','Loading full photo')+'</p>');
-  let r={};try{r=await call('viewPhotos',[k],true)}catch(e){}
-  const p=document.getElementById('pl');if(!p)return;if(r[k]){dlg.querySelector('.big').src=r[k];p.remove()}else p.textContent=L('เปิดรูปนี้ไม่ได้','This photo could not be opened')}
+  if(!k)return;const a=album;open(esc(b.dataset.cap),(a?'<button class="lk" data-a="album" data-k="'+esc(a)+'">'+L('กลับไปแกลเลอรี','Back to gallery')+'</button>':'')+'<img class="big" alt="" src="'+(pics[k]||'')+'"><p class="none" id="pl">'+L('กำลังโหลดรูปชัด','Loading full photo')+'</p>');
+  let u=await cget('f-'+k);
+  if(!u)try{const r=await call('viewPhotos',[k],true);if(r[k]){const x=await toBlob(r[k]);cput('f-'+k,x);u=URL.createObjectURL(x)}}catch(e){}
+  const p=document.getElementById('pl');if(!p)return;if(u){dlg.querySelector('.big').src=u;p.remove()}else p.textContent=L('เปิดรูปนี้ไม่ได้','This photo could not be opened')},
+ album(k){const a=albums().find(x=>x.no===k);if(!a)return;album=k;open(esc(a.name),'<p class="m" style="padding-top:12px">'+a.list.length+L(' รูป',a.list.length===1?' photo':' photos')+'</p><div class="pics" style="margin-top:8px">'+a.list.map(x=>pic(x.id,x.cap)).join('')+'</div>')},
+ gallery(){U.tab='pic';draw();scrollTo(0,0)}
 };
 document.addEventListener('click',e=>{if(e.target===dlg)return close();const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b.dataset.k,b)});
 document.addEventListener('change',e=>{
@@ -275,7 +311,7 @@ document.addEventListener('change',e=>{
   if(!v)return;if(k==='day')U.from=U.to=v;else U[k]=v;refresh();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-if(SUP)setInterval(()=>{if(D&&!load&&!document.hidden&&!dlg.classList.contains('on')&&U.from===today())refresh()},18e4);
+if(SUP)setInterval(()=>{if(D&&!load&&!document.hidden&&!dlg.classList.contains('on')&&U.from===today())refresh()},6e4);
 addEventListener('hashchange',()=>{const k=OPEN?'':fromLink();if(k&&k!==pin){pin=k;D=null;refresh()}});
 if(pin||OPEN)refresh();else draw();
 })();

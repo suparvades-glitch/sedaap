@@ -11,7 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5/index.css">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5/index.css" media="print" onload="this.media='all'">
 <style>
 :root{--blue:#0B2A9B;--blue-d:#071C6B;--tint:#E9EEFC;--red:#D8121B;--red-t:#FDEBEB;--gold:#FFC62B;--gold-t:#FFF5D6;--green:#0B7A4B;--green-t:#E2F5EB;--ink:#101A3A;--mute:#566080;--line:#CFD7EA;--bg:#F3F5FB}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -83,6 +84,8 @@ h2{font-size:21px;line-height:1.35;font-weight:700}
 .dot svg{width:18px;height:18px}
 .row .chev{color:var(--blue);font-weight:600;font-size:16px}
 
+.pbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-4px}.pbar button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:16px;color:var(--blue)}
+.mine{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 12px}.mine img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}.mine .t{flex:1;min-width:0;font-weight:600}.mine button{min-height:46px;border:2px solid var(--line);border-radius:11px;background:#fff;color:var(--blue);font-weight:600;padding:0 14px}.mine .im{border:0;padding:0;min-height:0}
 .shot{display:block;width:100%;padding:0;position:relative;border:2px dashed #8D9CCB;border-radius:16px;background:#fff;min-height:190px;overflow:hidden;cursor:pointer}
 .shot .ask{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
 .shot .ask svg{width:46px;height:46px;color:var(--blue)}
@@ -154,9 +157,9 @@ input:focus,textarea:focus{border-color:var(--blue);outline:0}
 
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .snapd{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-align:center;color:var(--ink)!important}
-.snapd img,.snapd .ph{display:grid;place-items:center;width:100%;aspect-ratio:3/4;object-fit:contain;background:#071C6B;color:var(--mute);font-size:15px}
+.snapd img,.snapd .ph{display:grid;place-items:center;width:100%;aspect-ratio:1/1.12;object-fit:contain;background:#071C6B;color:var(--mute);font-size:15px}
 .snapd .ph{background:var(--tint)}.snapd b{display:block;padding:8px;font-size:16px}
-.tick{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:14px auto 0}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto}
 .tick svg{width:46px;height:46px}
 #busy{position:fixed;inset:0;background:rgba(7,20,75,.72);color:#fff;display:none;place-items:center;text-align:center;z-index:30;padding:30px;font-weight:700;font-size:20px}
 #busy.on{display:grid}
@@ -202,7 +205,7 @@ async function post(fn,args){
   try{t=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})).text()}
   catch(e){throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง')}
   let r;try{r=JSON.parse(t)}catch(e){throw new Error('ระบบหลังบ้านยังไม่พร้อม ให้แจ้งหัวหน้างาน')}
-  if(!r.ok)throw new Error(r.error);
+  if(!r.ok)throw Object.assign(new Error(r.error),{server:true});
   return r.result;
 }
 const uid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)+'x';
@@ -218,11 +221,12 @@ function toast(m){clearTimeout(tt);$('#toast').textContent=m;$('#toast').classLi
 async function work(msg,fn){if(busy)return;busy=true;$('#busy span').textContent=msg;$('#busy').classList.add('on');try{await fn()}catch(e){toast(e.message||'ทำรายการไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง')}finally{busy=false;$('#busy').classList.remove('on')}}
 function sheet(html){$('#sheet>div').innerHTML=html;$('#sheet').classList.add('on');const b=$('#sheet button');if(b)b.focus()}
 const closeSheet=()=>$('#sheet').classList.remove('on');
-function go(v,x){$('#toast').classList.remove('on');Object.assign(A,{view:v},x||{});render();scrollTo(0,0)}
+function go(v,x){if(st)flush();$('#toast').classList.remove('on');Object.assign(A,{view:v},x||{});render();scrollTo(0,0)}
 
 /* ---------- งานในแต่ละสาขา ---------- */
 const blank=()=>({plan:{status:'',remark:'',photo:null},stock:{},sales:{},salesOk:false,posm:{},issue:{has:null,items:{}},out:null});
-const save=()=>{if(V)mem.set('sedaap:'+V.id,F)};
+let st=0;const flush=()=>{clearTimeout(st);st=0;if(V&&F)mem.set('sedaap:'+V.id,F)};const save=()=>{if(!st)st=setTimeout(flush,250)};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const STEPS=[
  {id:'plan',t:'ถ่ายรูปชั้นวาง',d:()=>F.plan.photo&&F.plan.status,s:()=>({'เป็นไปตามแผน':'ตรงตามแบบ','บางส่วน':'ตรงบางส่วน'}[F.plan.status]||'ไม่ตรงตามแบบ'),
   why:()=>!F.plan.photo?'ถ่ายรูปชั้นวางก่อน':'เลือกผลการจัดเรียงก่อน'},
@@ -253,38 +257,41 @@ function draw(im,lines){
     x.textBaseline='middle';rows.forEach((r,i)=>{x.font=r.font;x.fillStyle=i?'#fff':'#FFC62B';x.fillText(r.t,pad,y+r.h/2);y+=r.h});
   }
   const t=document.createElement('canvas'),q=Math.min(1,480/c.width);t.width=c.width*q;t.height=c.height*q;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-  return{full:c.toDataURL('image/jpeg',lines?.8:.93),thumb:t.toDataURL('image/jpeg',.6)};
+  const s=document.createElement('canvas'),z=Math.min(1,360/c.width);s.width=c.width*z;s.height=c.height*z;s.getContext('2d').drawImage(t,0,0,s.width,s.height);
+  return{full:c.toDataURL('image/jpeg',lines?.76:.92),thumb:t.toDataURL('image/jpeg',.6),mini:s.toDataURL('image/jpeg',.55)};
 }
-async function shrink(file,lines){const url=URL.createObjectURL(file);try{return draw(await load(url),lines)}finally{URL.revokeObjectURL(url)}}
 const dayText=()=>new Date().toLocaleDateString('th-TH',{dateStyle:'medium',timeZone:TZ});
-const hold={};  // รูปที่ตีตราแล้ว ใช้โชว์หน้าเช็คเอาท์ได้ทันที
-/** ใส่ชื่อสาขาและเวลาจริงบนรูป แล้วส่ง (เรียกตอนกดเช็คอิน / เช็คเอาท์) */
+/* รูปเข้า–ออกของแต่ละสาขา เก็บในเครื่องไว้ดูและเซฟ */
+const hold={},raw={};  // raw = รูปที่รอส่ง
+const blobOf=d=>{const i=d.indexOf(','),b=atob(d.slice(i+1)),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);return new Blob([u],{type:'image/jpeg'})};
+const box=async()=>window.caches?caches.open('sedaap-1'):null,path=k=>location.origin+location.pathname+'_local/'+encodeURIComponent(k);
+const cput=async(k,b)=>{try{const c=await box();if(c)await c.put(path(k),new Response(b))}catch(e){}};
+const cget=async k=>{try{const c=await box(),r=c&&await c.match(path(k));return r||null}catch(e){return null}};
+function own(id,k,blob,keepIt){const h=hold[id]=hold[id]||{};if(h[k])URL.revokeObjectURL(h[k].u);h[k]={b:blob,u:URL.createObjectURL(blob)};if(keepIt!==false)cput('ph:'+id+':'+k,blob)}
+const lines=(kind,s,inAt,t)=>[kind==='in'?'เช็คอิน '+t+' น.':'เช็คอิน '+clock(inAt)+'  เช็คเอาท์ '+t+' น.',thai(s.name)+' (Makro '+s.no+')',D.user.name+'  '+dayText()];
+/** ถ้านาทีเปลี่ยนไปแล้ว ตีตราเวลาใหม่ให้ตรงกับตอนกด */
 async function seal(p,kind,s,inAt){
-  if(p.url)return;
-  if(!raw[p.id])throw new Error('รูปหายไป กรุณาถ่ายใหม่');
-  if(!raw[p.id].sealed){
-    const t=clock(Date.now()),d=draw(await load(raw[p.id].full),[kind==='in'?'เช็คอิน '+t+' น.':'เช็คอิน '+clock(inAt)+'  เช็คเอาท์ '+t+' น.',thai(s.name)+' (Makro '+s.no+')',D.user.name+'  '+dayText()]);
-    raw[p.id]={full:d.full,sealed:true};p.thumb=d.thumb;
-  }
-  const full=raw[p.id].full;await send(p);return full;
+  const q=raw[p.id],t=clock(Date.now());if(!q){if(p.url)return{full:p.thumb};throw new Error('รูปหายไป กรุณาถ่ายใหม่')}
+  if(q.min!==t&&q.clean){const d=draw(await load(q.clean),lines(kind,s,inAt,t));q.full=d.full;q.mini=d.mini;q.min=t;q.job=null;p.url='';p.thumb=d.thumb}
+  return q;
 }
-const raw={};   // รูปเต็มที่รอส่ง (อยู่ในหน่วยความจำเท่านั้น)
 function send(p){
   if(!raw[p.id])return Promise.reject(new Error('รูปยังส่งไม่สำเร็จ กรุณาถ่ายใหม่'));
   if(raw[p.id].job)return raw[p.id].job;
   p.err=false;
-  return raw[p.id].job=srv('visitPhoto',A.pin,raw[p.id].full,p.label).then(u=>{p.url=u;delete raw[p.id];save();render()},e=>{raw[p.id].job=null;p.err=true;render();throw e});
+  const job=raw[p.id].job=srv('visitPhoto',A.pin,raw[p.id].full,p.label,raw[p.id].mini).then(u=>{if(raw[p.id]&&raw[p.id].job===job){p.url=u;save();render()}return u},e=>{if(raw[p.id])raw[p.id].job=null;p.err=true;render();throw e});return job;
 }
 async function take(kind,file){
   if(!file)return;
   if(file.type&&!/^image\//.test(file.type)){toast('ไฟล์นี้ไม่ใช่รูปภาพ');return}
   const s=store(V?V.storeNo:A.storeNo),label={in:'เช็คอิน',plan:'ชั้นวาง',out:'เช็คเอาท์'}[kind];
   await work('กำลังเตรียมรูป',async()=>{
-    const r=await shrink(file,kind==='plan'?[thai(s.name)+' (Makro '+s.no+')','ชั้นวาง '+clock(Date.now())+' น.  '+dayText(),D.user.name]:null);
-    const p={id:uid(),url:'',wait:kind!=='plan',thumb:r.thumb,label:label+' '+s.no+' '+thai(s.name)+' '+D.user.name};
-    raw[p.id]={full:r.full};
+    const url=URL.createObjectURL(file);let r,clean='';
+    try{const im=await load(url);r=draw(im,kind==='plan'?[thai(s.name)+' (Makro '+s.no+')','ชั้นวาง '+clock(Date.now())+' น.  '+dayText(),D.user.name]:lines(kind,s,V&&V.inAt,clock(Date.now())));if(kind!=='plan')clean=draw(im,null).full}finally{URL.revokeObjectURL(url)}
+    const p={id:uid(),url:'',thumb:r.thumb,label:label+' '+s.no+' '+thai(s.name)+' '+D.user.name};
+    raw[p.id]={full:r.full,mini:r.mini,clean,min:clock(Date.now())};
     if(kind==='in')entry.photo=p;else if(kind==='plan')F.plan.photo=p;else F.out=p;
-    if(kind==='plan')send(p).catch(()=>{});save();render();
+    if(kind!=='in')send(p).catch(()=>{});save();render();
   });
 }
 /* กล้องในแอป ถ้าเปิดไม่ได้ให้เลือกทางอื่นเสมอ */
@@ -323,11 +330,14 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 window.addEventListener('appinstalled',()=>{ask=null;toast('เพิ่มไอคอนแล้ว ครั้งหน้าเปิดจากหน้าโฮมได้เลย')});
 
 function shot(kind,p,title,hint,front){
-  return '<button class="shot'+(p?' has':'')+'" data-a="cam" data-k="'+kind+'" data-j="'+(front?'user':'environment')+'">'+(p?'<img alt="รูปที่ถ่ายแล้ว" src="'+p.thumb+'"><span class="tag"><span>'+(p.url?'ส่งรูปแล้ว':p.wait&&!p.err?'รูปพร้อมแล้ว':p.err?'ส่งรูปไม่สำเร็จ':'กำลังส่งรูป')+'</span><span style="color:var(--blue);text-decoration:underline">ถ่ายใหม่</span></span>'
-   :'<span class="ask">'+I.cam+'<b>'+title+'</b><span class="mute">'+hint+'</span></span>')+
-   '</button>'+
-   (p&&p.err&&!p.wait?'<div class="note bad"><span>อินเทอร์เน็ตอาจหลุด รูปยังอยู่ในเครื่อง</span><button data-a="resend" data-k="'+kind+'">ส่งอีกครั้ง</button></div>':'');
+  const face=front?'user':'environment';
+  if(!p)return '<button class="shot" data-a="cam" data-k="'+kind+'" data-j="'+face+'"><span class="ask">'+I.cam+'<b>'+title+'</b><span class="mute">'+hint+'</span></span></button>';
+  return '<button class="shot has" data-a="look" data-k="'+kind+'"><img alt="รูปที่ถ่ายแล้ว แตะเพื่อดูใหญ่" src="'+p.thumb+'"></button>'+
+   '<div class="pbar"><button data-a="look" data-k="'+kind+'">ดูรูป</button><button data-a="keepshot" data-k="'+kind+'">เซฟรูป</button><button data-a="cam" data-k="'+kind+'" data-j="'+face+'">ถ่ายใหม่</button></div>'+
+   (p.err?'<div class="note bad"><span>ส่งรูปไม่สำเร็จ รูปยังอยู่ในเครื่อง</span><button data-a="resend" data-k="'+kind+'">ส่งอีกครั้ง</button></div>':'');
 }
+const shotOf=k=>k==='in'?entry.photo:k==='plan'?F.plan.photo:F.out;
+const fullOf=p=>raw[p.id]?raw[p.id].full:p.thumb;
 function locate(){
   if(!navigator.geolocation){GPS={state:'no'};render();return}
   GPS={state:'wait'};render();
@@ -362,7 +372,7 @@ checkin(){const s=store(A.storeNo),p=entry.photo;
 
 visit(){const s=store(V.storeNo),L=steps(),n=nextStep(),done=L.filter(x=>x.d()).length;
   return head(thai(s.name),done===L.length?'ทำครบแล้ว เช็คเอาท์ได้เลย':'Makro '+s.no+', เหลืออีก '+(L.length-done)+' อย่าง','home','<div class="steps" aria-hidden="true">'+L.map(x=>'<i class="'+(x.d()?'on':'')+'"></i>').join('')+'</div>')+
-  '<div class="body"><div class="card now">'+punch(V.inAt,'').replace('"punch"','"punch solo"')+'</div><div class="list">'+L.map((x,i)=>{const ok=x.d();return '<button class="row" data-a="step" data-k="'+i+'"><span class="dot'+(ok?' ok':'')+'">'+(ok?I.ok:i+1)+'</span><span class="t"><b>'+x.t+'</b>'+(ok?'<span class="mute">'+esc(x.s())+'</span>':'')+'</span><span class="chev">'+(ok?'แก้ไข':'ทำ')+'</span></button>'}).join('')+'</div>'+
+  '<div class="body">'+(V.pending?'<div class="note'+(V.fail?' bad':'')+'"><span>'+(V.fail?'ยังบันทึกเช็คอินไม่ได้ อินเทอร์เน็ตอาจหลุด ทำงานต่อได้':'กำลังบันทึกเช็คอิน ทำงานต่อได้เลย')+'</span>'+(V.fail?'<button data-a="sync">ลองอีกครั้ง</button>':'')+'</div>':'')+'<div class="card now">'+punch(V.inAt,'').replace('"punch"','"punch solo"')+(hold[V.id]&&hold[V.id].in?'<div class="mine"><button class="im" data-a="seein" aria-label="ดูรูปเช็คอิน"><img src="'+hold[V.id].in.u+'" alt=""></button><span class="t">รูปเช็คอิน</span><button data-a="seein">ดูรูป</button><button data-a="savein">เซฟรูป</button></div>':'')+'</div><div class="list">'+L.map((x,i)=>{const ok=x.d();return '<button class="row" data-a="step" data-k="'+i+'"><span class="dot'+(ok?' ok':'')+'">'+(ok?I.ok:i+1)+'</span><span class="t"><b>'+x.t+'</b>'+(ok?'<span class="mute">'+esc(x.s())+'</span>':'')+'</span><span class="chev">'+(ok?'แก้ไข':'ทำ')+'</span></button>'}).join('')+'</div>'+
   '<button class="txt" data-a="askcancel">เช็คอินผิดสาขา</button></div><div class="foot">'+(n<0?'<button class="btn out" data-a="toout">เช็คเอาท์ออกจากสาขา</button>':'<button class="btn" data-a="step" data-k="'+n+'">'+(done?'ทำต่อ: ':'เริ่ม: ')+L[n].t+'</button>')+'</div>'},
 
 step(){const L=steps(),x=L[A.step],last=L.every((y,i)=>i===A.step||y.d());
@@ -377,20 +387,25 @@ done(){const v=A.done,s=store(v.storeNo),left=D.stores.filter(x=>!D.visits.some(
 /* รูปเข้า–ออก ให้กดเซฟ */
 function saved(v){
   const h=hold[v.id]||{};
-  return '<div class="two2">'+[['in','รูปเช็คอิน'],['out','รูปเช็คเอาท์']].map(x=>'<button class="snapd" data-a="big" data-k="'+x[0]+'"'+(h[x[0]]?'':' disabled')+'>'+(h[x[0]]?'<img src="'+h[x[0]]+'" alt="'+x[1]+'">':'<span class="ph">'+(h.fail?'โหลดรูปไม่ได้':'กำลังโหลดรูป')+'</span>')+'<b>'+x[1]+'</b></button>').join('')+'</div>'+
+  return '<div class="two2">'+[['in','รูปเช็คอิน'],['out','รูปเช็คเอาท์']].map(x=>'<button class="snapd" data-a="big" data-k="'+x[0]+'"'+(h[x[0]]?'':' disabled')+'>'+(h[x[0]]?'<img src="'+h[x[0]].u+'" alt="'+x[1]+'">':'<span class="ph">'+(h.fail?'โหลดรูปไม่ได้':'กำลังโหลดรูป')+'</span>')+'<b>'+x[1]+'</b></button>').join('')+'</div>'+
    (h.in&&h.out?'<button class="btn line" data-a="keepall">เซฟรูปลงเครื่อง</button><p class="mute" style="text-align:center">หรือแตะรูปให้ใหญ่ แล้วกดค้างที่รูปเพื่อบันทึก</p>':h.fail?'<button class="btn line" data-a="rekeep">โหลดรูปอีกครั้ง</button>':'');
 }
-async function keep(v){
-  const h=hold[v.id]=hold[v.id]||{};h.fail=false;if(h.in&&h.out)return;
-  try{const r=await srv('visitMyPhotos',A.pin,v.id);h.in=h.in||r.in;h.out=h.out||r.out;h.fail=!h.in||!h.out}catch(e){h.fail=true}
-  if(A.view==='done'&&A.done.id===v.id)render();
+async function keep(v,only){
+  const h=hold[v.id]=hold[v.id]||{},need=only?[only]:['in','out'];h.fail=false;
+  for(const k of need)if(!h[k]){const r=await cget('ph:'+v.id+':'+k);if(r&&!h[k])own(v.id,k,await r.blob(),false)}
+  if(need.some(k=>!h[k]))try{const r=await srv('visitMyPhotos',A.pin,v.id);['in','out'].forEach(k=>{if(!h[k]&&r[k])own(v.id,k,blobOf(r[k]))})}catch(e){}
+  h.fail=need.some(k=>!h[k]);
+  if(A.view==='done'&&A.done.id===v.id||V&&V.id===v.id)render();
 }
-const toFile=(d,n)=>{const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],n,{type:'image/jpeg'})};
-async function saveFiles(keys){
-  const v=A.done,h=hold[v.id],s=store(v.storeNo),fs=keys.map(k=>toFile(h[k],(k==='in'?'checkin':'checkout')+' '+s.no+' '+thai(s.name).replace(/[\\/:*?"<>|]/g,' ')+' '+new Date(v.inAt).toLocaleDateString('sv-SE',{timeZone:TZ})+'.jpg'));
+const cleanName=s=>s.replace(/[\\/:*?"<>|]/g,' ');
+const nameOf=(k,v)=>cleanName(({in:'checkin',out:'checkout',plan:'shelf'}[k])+' '+v.storeNo+' '+thai(store(v.storeNo).name)+' '+new Date(v.inAt||Date.now()).toLocaleDateString('sv-SE',{timeZone:TZ}))+'.jpg';
+/* list = [[blob, ชื่อไฟล์]] */
+async function saveFiles(list){
+  const fs=list.map(x=>new File([x[0]],x[1],{type:'image/jpeg'}));
   if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});return}catch(e){if(e.name==='AbortError')return}}
   fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},i*500));toast('บันทึกรูปแล้ว');
 }
+const viewer=(src,btn)=>sheet('<button class="btn line" data-a="close">ปิดรูป</button><img src="'+src+'" alt=""><button class="btn" '+btn+'>เซฟรูปนี้</button>');
 const rank=v=>!v?1:v.status==='Open'?0:2;
 
 const FORM={
@@ -414,26 +429,80 @@ issue(){const S=F.issue;return '<div class="q"><b>วันนี้มีปั
 };
 const pic=u=>u?'<img class="pic" src="'+u+'" alt="">':'<span class="pic">'+I.box+'</span>';
 function sum(){const a=total(),t=store(V.storeNo).target,p=t?Math.round(a/t*100):0;return '<div class="n">'+a.toLocaleString()+' <small>'+(t?'จากเป้า '+t.toLocaleString()+' คิดเป็น '+p+'%':'ชิ้น')+'</small></div>'+(t?'<div class="g"><i style="width:'+Math.min(100,p)+'%"></i></div>':'')}
+/* เปลี่ยนเฉพาะจุดที่ต่าง ปุ่มและรูปไม่ถูกสร้างใหม่ จึงกดติดทุกครั้ง */
+function patch(a,b){
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.replaceWith(b);return}
+  if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}
+  if(a.nodeType!==1||a.isEqualNode(b))return;
+  for(const x of [...a.attributes])if(!b.hasAttribute(x.name))a.removeAttribute(x.name);
+  for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
+  if(a!==document.activeElement){if(a.nodeName==='INPUT')a.value=b.getAttribute('value')||'';else if(a.nodeName==='TEXTAREA')a.value=b.textContent}
+  if(a.nodeName==='TEXTAREA')return;
+  const x=[...a.childNodes],y=[...b.childNodes];
+  y.forEach((n,i)=>x[i]?patch(x[i],n):a.appendChild(n));x.slice(y.length).forEach(n=>n.remove());
+}
+let shown='';
 function render(){
-  const f=document.activeElement,key=f&&f.dataset&&f.dataset.in?'[data-in="'+f.dataset.in+'"]'+(f.dataset.k!==undefined?'[data-k="'+f.dataset.k+'"]':''):null,pos=key&&f.selectionStart;
-  $('#app').innerHTML=PAGE[A.view]();
-  if(key){const e=$(key);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}
+  const id=A.view+(A.view==='step'?A.step:''),app=$('#app'),h=PAGE[A.view]();
+  if(id!==shown){shown=id;app.innerHTML=h;return}
+  const t=document.createElement('main');t.id='app';t.innerHTML=h;patch(app,t);
 }
 
+/* ส่งเช็คอินเบื้องหลัง ถ้าเน็ตหลุดจะส่งซ้ำเองจนสำเร็จ */
+let syncing=null;
+function sync(){
+  if(syncing)return syncing;const q=mem.get('sedaap:pend');if(!q||!D||q.who!==D.user.name)return Promise.resolve();
+  const set=x=>{D.visits.forEach(v=>{if(v.id===q.v.id)Object.assign(v,x)});if(V&&V.id===q.v.id)Object.assign(V,x);keepD();render()};
+  set({fail:false});
+  return syncing=srv('visitCheckIn',A.pin,q.d).then(r=>{mem.del('sedaap:pend');syncing=null;set(Object.assign({pending:false},r))},e=>{
+    syncing=null;
+    if(e.server&&!/พร้อมกัน/.test(e.message)){mem.del('sedaap:pend');D.visits=D.visits.filter(v=>v.id!==q.v.id);keepD();if(V&&V.id===q.v.id){V=null;go('home')}toast('เช็คอินไม่สำเร็จ: '+e.message)}else set({fail:true});
+    throw e});
+}
+const auto=()=>{if(D&&mem.get('sedaap:pend'))sync().catch(()=>{})};
+addEventListener('online',auto);setInterval(auto,15000);
+/* จำข้อมูลไว้ในเครื่อง เปิดครั้งต่อไปขึ้นทันที */
+const keyOf=p=>{let h=5381;for(const c of 'sd'+p)h=(h*33^c.charCodeAt(0))>>>0;return'sedaap:d:'+h.toString(36)};
+const dayKey=()=>new Date().toLocaleDateString('sv-SE',{timeZone:TZ});
+function keepD(){if(D&&A.pin)mem.set(keyOf(A.pin),{day:dayKey(),D})}
+
 /* ---------- การทำงานของปุ่ม ---------- */
+function apply(r){
+  const q=mem.get('sedaap:pend');if(q&&q.who===r.user.name&&!r.visits.some(v=>v.id===q.v.id)&&dayKey()===new Date(q.v.inAt).toLocaleDateString('sv-SE',{timeZone:TZ}))r.visits.push(q.v);
+  D=r;keepD();
+}
 async function login(pin){
+  const c=mem.get(keyOf(pin)),first=()=>{A.err='';try{sessionStorage.setItem('sedaap:pin',pin)}catch(e){}const o=D.visits.find(v=>v.status==='Open');if(o)enter(o);else go('home');auto();pictures(pin)};
+  const out=m=>{D=null;V=null;try{sessionStorage.removeItem('sedaap:pin')}catch(e){}mem.del(keyOf(pin));go('login',{pin:'',err:m})};
+  if(c&&c.D){
+    A.pin=pin;if(c.day!==dayKey())c.D.visits=[];apply(c.D);first();
+    srv('visitStart',pin).then(r=>{
+      if(A.pin!==pin||!D)return;if(!r.ok)return out(r.message);
+      if(busy)return;apply(r);
+      if(V){const n=D.visits.find(v=>v.id===V.id);if(n&&n.status==='Open')V=n;else if(A.view!=='done'){V=null;return go('home')}}
+      else if(A.view==='home'){const o=D.visits.find(v=>v.status==='Open');if(o)return enter(o)}
+      render();
+    }).catch(()=>{});
+    return;
+  }
   await work('กำลังเข้าระบบ',async()=>{
     let r;try{r=await srv('visitStart',pin)}catch(e){A.pin='';A.err=e.message||'เชื่อมต่อไม่ได้ ลองอีกครั้ง';render();return}
-    if(!r.ok){A.pin='';A.err=r.message;try{sessionStorage.removeItem('sedaap:pin')}catch(e){}render();return}
-    D=r;A.pin=pin;A.err='';try{sessionStorage.setItem('sedaap:pin',pin)}catch(e){}
-    const o=D.visits.find(v=>v.status==='Open');
-    if(o){enter(o)}else go('home');
-    srv('visitImages',pin).then(x=>{IMG=x;if(A.view==='step')render()}).catch(()=>{});
+    if(!r.ok)return out(r.message);
+    A.pin=pin;apply(r);first();
   });
 }
+/* รูปตัวอย่าง: ใช้ที่จำไว้ก่อน แล้วค่อยโหลดใหม่วันละครั้ง */
+async function pictures(pin){
+  const use=o=>{const u=d=>d?URL.createObjectURL(blobAny(d)):'',m=x=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,u(v)]));IMG={sku:m(o.sku),posm:m(o.posm),plan:(o.plan||[]).map(u)};if(A.view==='step')render()};
+  const r=await cget('img');if(r)try{const o=await r.json();use(o);if(o.day===dayKey())return}catch(e){}
+  try{const o=await srv('visitImages',pin);
+    o.plan=await Promise.all((o.plan||[]).map(async p=>{try{return draw(await load(p),null).full}catch(e){return p}}));
+    o.day=dayKey();use(o);cput('img',JSON.stringify(o))}catch(e){}
+}
+const blobAny=d=>{const m=d.match(/^data:([^;]+);base64,/),b=blobOf(d);return m?new Blob([b],{type:m[1]}):b};
 function enter(v){V=v;F=Object.assign(blank(),mem.get('sedaap:'+v.id)||{});
-  ['plan','out'].forEach(k=>{const p=k==='plan'?F.plan.photo:F.out;if(p&&!p.url&&!raw[p.id]){if(k==='plan')F.plan.photo=null;else F.out=null}});
-  go('visit')}
+  ['plan','out'].forEach(k=>{const p=k==='plan'?F.plan.photo:F.out;if(p&&!p.url&&!raw[p.id]&&F){if(k==='plan')F.plan.photo=null;else F.out=null}});
+  go('visit');keep(v,'in')}
 function begin(no){entry={id:uid(),photo:null};V=null;go('checkin',{storeNo:no});locate()}
 const same=k=>D.sku[k];
 const ACT={
@@ -449,26 +518,34 @@ open(no){const o=D.visits.find(v=>v.status==='Open');
   if(o)return enter(o);
   const d=D.visits.filter(v=>v.storeNo===no).pop();if(d){go('done',{done:d,fresh:false});keep(d)}else begin(no)},
 again(no){begin(no)},
-checkin(){return work('กำลังเช็คอิน',async()=>{const full=await seal(entry.photo,'in',store(A.storeNo));if(full)hold[entry.id]={in:full};const v=await srv('visitCheckIn',A.pin,{id:entry.id,storeNo:A.storeNo,photo:entry.photo.url,gps:place()});D.visits=D.visits.filter(x=>x.id!==v.id).concat(v);enter(v);toast('เช็คอินแล้ว เวลา '+clock(v.inAt)+' น.')})},
+checkin(){return work('กำลังเช็คอิน',async()=>{
+  const p=entry.photo,s=store(A.storeNo),q=await seal(p,'in',s);
+  const v={id:entry.id,storeNo:A.storeNo,status:'Open',inAt:new Date().toISOString(),outAt:'',pending:true};
+  mem.set('sedaap:pend',{v,who:D.user.name,d:{id:v.id,storeNo:v.storeNo,label:p.label,data:q.full,thumb:q.mini,gps:place()}});
+  own(v.id,'in',blobOf(q.full));delete raw[p.id];D.visits=D.visits.concat(v);keepD();enter(v);sync().catch(()=>{})})},
+sync(){sync().catch(()=>{})},
 step(k){go('step',{step:+k})},
 next(){const L=steps(),x=L[A.step];if(x.id==='sales'){if(D.sku.some(k=>F.sales[k]&&!/^\d+(\.\d+)?$/.test(F.sales[k]))){toast('จำนวนขายต้องเป็นตัวเลขเท่านั้น');return}F.salesOk=true}
   if(!x.d()){toast(x.why());return}save();
   const n=nextStep();if(n<0)go('visit');else go('step',{step:n})},
 toout(){go('out');locate()},
 finish(){return work('กำลังส่งรายงาน',async()=>{
-  if(!F.plan.photo.url)await send(F.plan.photo);
-  const full=await seal(F.out,'out',store(V.storeNo),V.inAt);if(full)hold[V.id]=Object.assign(hold[V.id]||{},{out:full});save();
+  await sync();
+  const q=await seal(F.out,'out',store(V.storeNo),V.inAt);
+  await Promise.all([F.plan.photo,F.out].filter(p=>!p.url).map(send));
+  const v0=V.id;own(v0,'out',blobOf(q.full));flush();
   const r=await srv('visitFinish',A.pin,V.id,{planogram:{status:F.plan.status,photo:F.plan.photo.url,remark:F.plan.remark},
     stock:D.sku.map(k=>({sku:k,status:F.stock[k].s==='มี'?'มีสินค้า':'Out of Stock',reason:F.stock[k].reason,action:F.stock[k].action})),
     sales:D.showSales?D.sku.map(k=>({sku:k,qty:Number(F.sales[k])||0})):[],
     posm:D.posm.map(k=>({name:k,status:F.posm[k]})),
     issues:F.issue.has?Object.keys(F.issue.items).map(k=>({type:k,detail:F.issue.items[k].detail,action:F.issue.items[k].action})):[]},{photo:F.out.url,gps:place()});
-  mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);V=null;go('done',{done:r,fresh:true});keep(r)})},
+  mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);[F.out,F.plan.photo].forEach(p=>delete raw[p.id]);keepD();V=null;go('done',{done:r,fresh:true});keep(r)})},
 askcancel(){sheet('<h2>ยกเลิกเช็คอินสาขานี้?</h2><p>ข้อมูลที่กรอกไว้ใน '+esc(thai(store(V.storeNo).name))+' จะหายไป</p><button class="btn line" data-a="close">ทำงานต่อ</button><button class="btn out" data-a="cancel">ยกเลิกเช็คอิน</button>')},
 close:closeSheet,
-cancel(){closeSheet();return work('กำลังยกเลิก',async()=>{await srv('visitCancel',A.pin,V.id);mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==V.id);V=null;go('home')})},
-keepall(){saveFiles(['in','out'])},rekeep(){keep(A.done);render()},
-big(k){sheet('<button class="btn line" data-a="close">ปิดรูป</button><img src="'+hold[A.done.id][k]+'" alt=""><button class="btn" data-a="keep1" data-k="'+k+'">เซฟรูปนี้</button>')},keep1(k){saveFiles([k])},
+cancel(){closeSheet();return work('กำลังยกเลิก',async()=>{await sync();await srv('visitCancel',A.pin,V.id);mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==V.id);keepD();V=null;go('home')})},
+keepall(){saveFiles(['in','out'].map(k=>[hold[A.done.id][k].b,nameOf(k,A.done)]))},look(k){viewer(fullOf(shotOf(k)),'data-a="keepshot" data-k="'+k+'"')},keepshot(k){saveFiles([[blobOf(fullOf(shotOf(k))),nameOf(k,V||{storeNo:A.storeNo})]])},rekeep(){keep(A.done);render()},
+big(k){viewer(hold[A.done.id][k].u,'data-a="keep1" data-k="'+k+'"')},keep1(k){saveFiles([[hold[A.done.id][k].b,nameOf(k,A.done)]])},
+seein(){const h=hold[V.id];if(h&&h.in)viewer(h.in.u,'data-a="savein"')},savein(){saveFiles([[hold[V.id].in.b,nameOf('in',V)]])},
 zoom(k){sheet('<button class="btn line" data-a="close">ปิดรูป</button><img src="'+IMG.plan[k]+'" alt="แบบการจัดเรียง">')},
 resend(k){const p=k==='in'?entry.photo:k==='plan'?F.plan.photo:F.out;send(p).catch(e=>toast(e.message));render()},
 plan(k){F.plan.status=k;up()},
@@ -480,7 +557,7 @@ qty(k,j){const s=same(k),n=Math.max(0,(Number(F.sales[s])||0)+Number(j));F.sales
 posm(k,j){F.posm[D.posm[k]]=j;up()},
 issue(k){F.issue.has=k==='1';up()},
 topic(k){const t=ISSUES[k];if(F.issue.items[t])delete F.issue.items[t];else F.issue.items[t]={detail:'',action:''};up()},
-logout(){try{sessionStorage.removeItem('sedaap:pin')}catch(e){}D=null;V=null;go('login',{pin:'',err:'',q:''})}
+logout(){flush();try{sessionStorage.removeItem('sedaap:pin')}catch(e){}D=null;V=null;go('login',{pin:'',err:'',q:''})}
 };
 function up(){save();render()}
 const TYPE={
@@ -497,7 +574,7 @@ $('#cam').addEventListener('change',e=>{const f=e.target.files[0];take(e.target.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();camStop()}if(A.view!=='login'||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key))ACT.key(e.key);else if(e.key==='Backspace')ACT.key('x')});
 // เปิดจาก LINE: ส่งต่อไปเบราว์เซอร์ของเครื่อง เพราะกล้องและการเพิ่มไอคอนใช้ใน LINE ไม่ได้เต็มที่
 if(!inScript&&/\bLine\//.test(navigator.userAgent)&&!/openExternalBrowser/.test(location.search))location.replace(location.pathname+'?openExternalBrowser=1');
-render();
+render();if(!inScript)post('visitWarm',[]).catch(()=>{});
 (()=>{let p='';try{p=sessionStorage.getItem('sedaap:pin')||''}catch(e){}if(/^\d{4}$/.test(p)){A.pin=p;render();login(p)}})();
 </script>
 </body>
