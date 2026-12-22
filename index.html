@@ -244,7 +244,7 @@ function go(v,x){if(st)flush();$('#toast').classList.remove('on');Object.assign(
 
 /* ---------- งานในแต่ละสาขา ---------- */
 const blank=()=>({plan:{status:'',remark:'',photo:null},stock:{},sales:{},salesOk:false,posm:{},issue:{has:null,items:{}},out:null});
-let st=0;const flush=()=>{clearTimeout(st);st=0;if(V&&F)mem.set('sedaap:'+V.id,F)};const save=()=>{if(!st)st=setTimeout(flush,250)};
+const dkey=v=>(v.edit?'sedaap:e:':'sedaap:')+v.id;let st=0;const flush=()=>{clearTimeout(st);st=0;if(V&&F)mem.set(dkey(V),F)};const save=()=>{if(!st)st=setTimeout(flush,250)};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const STEPS=[
  {id:'plan',t:'ถ่ายรูปชั้นวาง',d:()=>F.plan.photo&&F.plan.status,s:()=>({'เป็นไปตามแผน':'ตรงตามแบบ','บางส่วน':'ตรงบางส่วน'}[F.plan.status]||'ไม่ตรงตามแบบ'),
@@ -376,7 +376,7 @@ const head=(title,sub,back,extra)=>'<header class="top"><div class="bar">'+(back
 const press=(on)=>'aria-pressed="'+(on?'true':'false')+'"';
 
 const PAGE={
-login(){return '<section class="login"><img src="'+LOGO+'" alt="Mi Sedaap"><div><h1>ใส่รหัส 4 ตัวของคุณ</h1><p class="mute">ลืมรหัส ให้ถามหัวหน้างาน</p></div><div class="pin'+(A.err?' bad':'')+'" aria-label="ใส่แล้ว '+A.pin.length+' จาก 4 ตัว">'+[0,1,2,3].map(i=>'<i class="'+(i<A.pin.length?'on':'')+'"></i>').join('')+'</div><p class="err" role="alert">'+esc(A.err)+'</p><div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-a="key" data-k="'+n+'">'+n+'</button>').join('')+'<span></span><button data-a="key" data-k="0">0</button><button class="del" data-a="key" data-k="x">ลบ</button></div>'+(canAdd()?'<button class="add" data-a="add">เพิ่มไอคอนไว้หน้าโฮม</button>':'')+'</section>'},
+login(){return '<section class="login"><img src="'+LOGO+'" alt="Mi Sedaap"><div><h1>ใส่รหัส 4 ตัวของคุณ</h1><p class="mute">ใส่ครั้งเดียว เครื่องนี้จะจำไว้ให้</p></div><div class="pin'+(A.err?' bad':'')+'" aria-label="ใส่แล้ว '+A.pin.length+' จาก 4 ตัว">'+[0,1,2,3].map(i=>'<i class="'+(i<A.pin.length?'on':'')+'"></i>').join('')+'</div><p class="err" role="alert">'+esc(A.err)+'</p><div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-a="key" data-k="'+n+'">'+n+'</button>').join('')+'<span></span><button data-a="key" data-k="0">0</button><button class="del" data-a="key" data-k="x">ลบ</button></div>'+(canAdd()?'<button class="add" data-a="add">เพิ่มไอคอนไว้หน้าโฮม</button>':'')+'</section>'},
 
 home(){
   const by={};D.visits.forEach(v=>{if(!by[v.storeNo]||v.status==='Open'||new Date(v.inAt)>new Date(by[v.storeNo].inAt)&&by[v.storeNo].status!=='Open')by[v.storeNo]=v});
@@ -392,19 +392,20 @@ home(){
 checkin(){const s=store(A.storeNo),p=entry.photo;
   return head('เช็คอิน '+thai(s.name),'Makro '+s.no+' '+eng(s.name),'home')+'<div class="body">'+shot('in',p,'ถ่ายรูปหน้าร้าน','ให้เห็นป้ายหรือทางเข้าสาขา')+gps()+farNote(s)+'</div><div class="foot"><button class="btn" data-a="checkin"'+(p&&GPS.state!=='wait'?'':' disabled')+'>'+(!p?'ถ่ายรูปก่อน แล้วเช็คอิน':GPS.state==='wait'?'รอตำแหน่งสักครู่':'เช็คอินเข้าสาขา')+'</button></div>'},
 
-visit(){const s=store(V.storeNo),L=steps(),n=nextStep(),done=L.filter(x=>x.d()).length;
-  return head(thai(s.name),done===L.length?'ทำครบแล้ว เช็คเอาท์ได้เลย':'Makro '+s.no+', เหลืออีก '+(L.length-done)+' อย่าง','home','<div class="steps" aria-hidden="true">'+L.map(x=>'<i class="'+(x.d()?'on':'')+'"></i>').join('')+'</div>')+
-  '<div class="body">'+(V.pending?'<div class="note'+(V.fail?' bad':'')+'"><span>'+(V.fail?'ยังบันทึกเช็คอินไม่ได้ อินเทอร์เน็ตอาจหลุด ทำงานต่อได้':'กำลังบันทึกเช็คอิน ทำงานต่อได้เลย')+'</span>'+(V.fail?'<button data-a="sync">ลองอีกครั้ง</button>':'')+'</div>':'')+'<div class="card now">'+punch(V.inAt,'').replace('"punch"','"punch solo"')+(hold[V.id]&&hold[V.id].in?'<div class="mine"><button class="im" data-a="seein" aria-label="ดูรูปเช็คอิน"><img src="'+hold[V.id].in.u+'" alt=""></button><span class="t">รูปเช็คอิน</span><button data-a="seein">ดูรูป</button><button data-a="savein">เซฟรูป</button></div>':'')+'</div><div class="list">'+L.map((x,i)=>{const ok=x.d();return '<button class="row" data-a="step" data-k="'+i+'"><span class="dot'+(ok?' ok':'')+'">'+(ok?I.ok:i+1)+'</span><span class="t"><b>'+x.t+'</b>'+(ok?'<span class="mute">'+esc(x.s())+'</span>':'')+'</span><span class="chev">'+(ok?'แก้ไข':'ทำ')+'</span></button>'}).join('')+'</div>'+
-  '<button class="txt" data-a="askcancel">เช็คอินผิดสาขา</button></div><div class="foot">'+(n<0?'<button class="btn out" data-a="toout">เช็คเอาท์ออกจากสาขา</button>':'<button class="btn" data-a="step" data-k="'+n+'">'+(done?'ทำต่อ: ':'เริ่ม: ')+L[n].t+'</button>')+'</div>'},
+visit(){const s=store(V.storeNo),L=steps(),n=nextStep(),done=L.filter(x=>x.d()).length,E=V.edit;
+  return head((E?'แก้ไขรายงาน ':'')+thai(s.name),E?'แตะหัวข้อที่ต้องการแก้ แล้วกดบันทึกการแก้ไข':done===L.length?'ทำครบแล้ว ถ่ายรูปแล้วเช็คเอาท์ได้เลย':'Makro '+s.no+', เหลืออีก '+(L.length-done)+' อย่าง','home','<div class="steps" aria-hidden="true">'+L.map(x=>'<i class="'+(x.d()?'on':'')+'"></i>').join('')+'</div>')+
+  '<div class="body">'+(V.pending?'<div class="note'+(V.fail?' bad':'')+'"><span>'+(V.fail?'ยังบันทึกเช็คอินไม่ได้ อินเทอร์เน็ตอาจหลุด ทำงานต่อได้':'กำลังบันทึกเช็คอิน ทำงานต่อได้เลย')+'</span>'+(V.fail?'<button data-a="sync">ลองอีกครั้ง</button>':'')+'</div>':'')+'<div class="card now">'+punch(V.inAt,V.outAt).replace('"punch"','"punch solo"')+(!E&&hold[V.id]&&hold[V.id].in?'<div class="mine"><button class="im" data-a="seein" aria-label="ดูรูปเช็คอิน"><img src="'+hold[V.id].in.u+'" alt=""></button><span class="t">รูปเช็คอิน</span><button data-a="seein">ดูรูป</button><button data-a="savein">เซฟรูป</button></div>':'')+'</div><div class="list">'+L.map((x,i)=>{const ok=x.d();return '<button class="row" data-a="step" data-k="'+i+'"><span class="dot'+(ok?' ok':'')+'">'+(ok?I.ok:i+1)+'</span><span class="t"><b>'+x.t+'</b>'+(ok?'<span class="mute">'+esc(x.s())+'</span>':'')+'</span><span class="chev">'+(ok?'แก้ไข':'ทำ')+'</span></button>'}).join('')+
+  (E?'':'<button class="row" data-a="toout"><span class="dot">'+(L.length+1)+'</span><span class="t"><b>ถ่ายรูปและเช็คเอาท์</b><span class="mute">'+(n<0?(F.out?'ถ่ายรูปแล้ว รอกดส่ง':'พร้อมแล้ว'):'ทำข้อ 1 ถึง '+L.length+' ให้ครบก่อน')+'</span></span><span class="chev">'+(n<0?'ทำ':'')+'</span></button>')+'</div>'+
+  (E?'':'<p class="mute" style="text-align:center">ออกจากแอปได้ กลับมาแล้วทำต่อจากเดิม</p><button class="txt" data-a="askcancel">เช็คอินผิดสาขา</button>')+'</div><div class="foot">'+(E?'<button class="btn" data-a="saveedit">บันทึกการแก้ไข</button>':n<0?'<button class="btn out" data-a="toout">'+(F.out?'ไปหน้าเช็คเอาท์':'ถ่ายรูปเช็คเอาท์')+'</button>':'<button class="btn" data-a="step" data-k="'+n+'">'+(done?'ทำต่อ: ':'เริ่ม: ')+L[n].t+'</button>')+'</div>'},
 
 step(){const L=steps(),x=L[A.step],last=L.every((y,i)=>i===A.step||y.d());
   return head(x.t,thai(store(V.storeNo).name),'visit','<div class="steps" aria-hidden="true">'+L.map((y,i)=>'<i class="'+(i<=A.step?'on':'')+'"></i>').join('')+'</div>')+'<div class="body">'+FORM[x.id]()+'</div><div class="foot"><button class="btn" data-a="next">'+(last?'บันทึก':'บันทึก ไปต่อ')+'</button></div>'},
 
 out(){const s=store(V.storeNo);
-  return head('เช็คเอาท์ '+thai(s.name),'งานครบแล้ว ถ่ายรูปก่อนออก','visit')+'<div class="body">'+shot('out',F.out,'ถ่ายรูปชั้นวางหลังจัดเสร็จ','หรือหน้าร้านก่อนออก')+gps()+farNote(s)+'<div class="list">'+steps().map((x,i)=>'<button class="row" data-a="step" data-k="'+i+'"><span class="dot ok">'+I.ok+'</span><span class="t"><b>'+x.t+'</b><span class="mute">'+esc(x.s())+'</span></span><span class="chev">แก้ไข</span></button>').join('')+'</div></div><div class="foot"><button class="btn out" data-a="finish"'+(F.out&&GPS.state!=='wait'?'':' disabled')+'>'+(!F.out?'ถ่ายรูปก่อน แล้วเช็คเอาท์':GPS.state==='wait'?'รอตำแหน่งสักครู่':'ส่งรายงานและเช็คเอาท์')+'</button></div>'},
+  return head('เช็คเอาท์ '+thai(s.name),'งานครบแล้ว ถ่ายรูปก่อนออก','visit')+'<div class="body">'+shot('out',F.out,'ถ่ายรูปชั้นวางหลังจัดเสร็จ','หรือหน้าร้านก่อนออก')+gps()+farNote(s)+'<div class="list">'+steps().map((x,i)=>'<button class="row" data-a="step" data-k="'+i+'"><span class="dot ok">'+I.ok+'</span><span class="t"><b>'+x.t+'</b><span class="mute">'+esc(x.s())+'</span></span><span class="chev">แก้ไข</span></button>').join('')+'</div></div><div class="foot">'+(F.out?'<button class="btn out" data-a="finish"'+(GPS.state!=='wait'?'':' disabled')+'>'+(GPS.state==='wait'?'รอตำแหน่งสักครู่':'ส่งรายงานและเช็คเอาท์')+'</button>':'<button class="btn out" data-a="cam" data-k="out" data-j="environment">เปิดกล้อง ถ่ายรูปเช็คเอาท์</button>')+'</div>'},
 
 done(){const v=A.done,s=store(v.storeNo),left=D.stores.filter(x=>!D.visits.some(y=>y.storeNo===x.no)).length;
-  return head(thai(s.name),'Makro '+s.no,'home')+'<div class="body">'+(A.fresh?'<div class="tick">'+I.ok+'</div>':'')+'<h2 style="text-align:center">'+(A.fresh?'ส่งรายงานและเช็คเอาท์แล้ว':'สาขานี้เสร็จแล้ว')+'</h2><div class="card">'+punch(v.inAt,v.outAt).replace('"punch"','"punch solo"')+'</div><p class="mute" style="text-align:center">อยู่ในสาขา '+span(v.inAt,v.outAt)+'</p>'+saved(v)+'</div><div class="foot">'+(A.fresh?'<button class="btn" data-a="home">'+(left?'ไปสาขาถัดไป เหลือ '+left+' สาขา':'กลับหน้าแรก')+'</button>':'<button class="btn" data-a="home">กลับหน้าแรก</button><button class="txt" data-a="again" data-k="'+esc(v.storeNo)+'">เข้าสาขานี้อีกรอบ</button>')+'</div>'}
+  return head(thai(s.name),'Makro '+s.no,'home')+'<div class="body">'+(A.fresh?'<div class="tick">'+I.ok+'</div>':'')+'<h2 style="text-align:center">'+(A.fresh?'ส่งรายงานและเช็คเอาท์แล้ว':'สาขานี้เสร็จแล้ว')+'</h2><div class="card">'+punch(v.inAt,v.outAt).replace('"punch"','"punch solo"')+'</div><p class="mute" style="text-align:center">อยู่ในสาขา '+span(v.inAt,v.outAt)+'</p>'+(A.edited?'<div class="note ok"><span>บันทึกการแก้ไขแล้ว</span></div>':'')+saved(v)+'<button class="btn line" data-a="edit">แก้ไขรายงาน</button></div><div class="foot">'+(A.fresh?'<button class="btn" data-a="home">'+(left?'ไปสาขาถัดไป เหลือ '+left+' สาขา':'กลับหน้าแรก')+'</button>':'<button class="btn" data-a="home">กลับหน้าแรก</button><button class="txt" data-a="again" data-k="'+esc(v.storeNo)+'">เข้าสาขานี้อีกรอบ</button>')+'</div>'}
 };
 /* รูปเข้า–ออก ให้กดเซฟ */
 function saved(v){
@@ -489,19 +490,32 @@ const dayKey=()=>new Date().toLocaleDateString('sv-SE',{timeZone:TZ});
 function keepD(){if(D&&A.pin)mem.set(keyOf(A.pin),{day:dayKey(),D})}
 
 /* ---------- การทำงานของปุ่ม ---------- */
+const payload=()=>({planogram:{status:F.plan.status,photo:F.plan.photo.url,remark:F.plan.remark},
+    stock:D.sku.map(k=>({sku:k,status:F.stock[k].s==='มี'?'มีสินค้า':'Out of Stock',reason:F.stock[k].reason,action:F.stock[k].action})),
+    sales:D.showSales?D.sku.map(k=>({sku:k,qty:Number(F.sales[k])||0})):[],
+    posm:D.posm.map(k=>({name:k,status:F.posm[k]})),
+    issues:F.issue.has?Object.keys(F.issue.items).map(k=>({type:k,detail:F.issue.items[k].detail,action:F.issue.items[k].action})):[]});
+/* แปลงรายงานจากชีทกลับเป็นฟอร์ม */
+function fromServer(r){
+  const f=blank();f.plan={status:r.planogram.status,remark:r.planogram.remark,photo:{id:uid(),url:r.planogram.photo,thumb:r.planogram.thumb,label:'ชั้นวาง'}};
+  r.stock.forEach(x=>f.stock[x.sku]=x.oos?{s:'หมด',reason:x.reason,action:x.action}:{s:'มี'});r.sales.forEach(x=>f.sales[x.sku]=x.qty?String(x.qty):'');f.salesOk=true;
+  r.posm.forEach(x=>f.posm[x.name]=x.status);f.issue={has:r.issues.length>0,items:Object.fromEntries(r.issues.map(x=>[x.type,{detail:x.detail,action:x.action}]))};return f;
+}
+/* ล้างแบบร่างของวันก่อน */
+function tidy(){try{for(const k of Object.keys(localStorage))if(/^sedaap:(e:)?[\w-]{20,}$/.test(k)&&!D.visits.some(v=>k.endsWith(v.id)))localStorage.removeItem(k)}catch(e){}}
 function apply(r){
   const q=mem.get('sedaap:pend');if(q&&q.who===r.user.name&&!r.visits.some(v=>v.id===q.v.id)&&dayKey()===new Date(q.v.inAt).toLocaleDateString('sv-SE',{timeZone:TZ}))r.visits.push(q.v);
   D=r;keepD();
 }
 async function login(pin){
-  const c=mem.get(keyOf(pin)),first=()=>{A.err='';try{sessionStorage.setItem('sedaap:pin',pin)}catch(e){}const o=D.visits.find(v=>v.status==='Open');if(o)enter(o);else go('home');auto();pictures(pin)};
-  const out=m=>{D=null;V=null;try{sessionStorage.removeItem('sedaap:pin')}catch(e){}mem.del(keyOf(pin));go('login',{pin:'',err:m})};
+  const c=mem.get(keyOf(pin)),first=()=>{A.err='';try{localStorage.setItem('sedaap:pin',pin)}catch(e){}const o=D.visits.find(v=>v.status==='Open');if(o)enter(o);else go('home');auto();pictures(pin)};
+  const out=m=>{D=null;V=null;try{localStorage.removeItem('sedaap:pin')}catch(e){}mem.del(keyOf(pin));go('login',{pin:'',err:m})};
   if(c&&c.D){
     A.pin=pin;if(c.day!==dayKey())c.D.visits=[];apply(c.D);first();
     srv('visitStart',pin).then(r=>{
       if(A.pin!==pin||!D)return;if(!r.ok)return out(r.message);
       if(busy)return;apply(r);
-      if(V){const n=D.visits.find(v=>v.id===V.id);if(n&&n.status==='Open')V=n;else if(A.view!=='done'){V=null;return go('home')}}
+      tidy();if(V&&V.edit){}else if(V){const n=D.visits.find(v=>v.id===V.id);if(n&&n.status==='Open')V=n;else if(A.view!=='done'){V=null;return go('home')}}
       else if(A.view==='home'){const o=D.visits.find(v=>v.status==='Open');if(o)return enter(o)}
       render();
     }).catch(()=>{});
@@ -534,11 +548,11 @@ async add(){
   if(ask){const p=ask;ask=null;p.prompt();return}
   sheet('<h2>เพิ่มไอคอนไว้หน้าโฮม</h2><ol class="how">'+(ios?'<li>กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ใน Safari</li><li>เลื่อนลงแล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</li><li>กด “เพิ่ม”</li>':'<li>เปิดหน้านี้ใน Chrome แล้วกดเมนู 3 จุดมุมขวาบน</li><li>เลือก “เพิ่มลงในหน้าจอหลัก” หรือ “ติดตั้งแอป”</li><li>กด “เพิ่ม” หรือ “ติดตั้ง”</li>')+'</ol><button class="btn" data-a="close">เข้าใจแล้ว</button>')},
 key(k){if(busy)return;A.err='';if(k==='x')A.pin=A.pin.slice(0,-1);else if(A.pin.length<4)A.pin+=k;render();if(A.pin.length===4&&k!=='x')login(A.pin)},
-home(){V=null;go('home')},visit(){go('visit')},gps:locate,
+home(){flush();if(V&&V.edit){mem.del(dkey(V));const d=D.visits.find(x=>x.id===V.id);V=null;if(d){go('done',{done:d,fresh:false,edited:false});keep(d);return}}V=null;go('home')},visit(){go('visit')},gps:locate,
 open(no){const o=D.visits.find(v=>v.status==='Open');
   if(o&&o.storeNo!==no){toast('เช็คเอาท์จาก '+thai(store(o.storeNo).name)+' ก่อน');return}
   if(o)return enter(o);
-  const d=D.visits.filter(v=>v.storeNo===no).pop();if(d){go('done',{done:d,fresh:false});keep(d)}else begin(no)},
+  const d=D.visits.filter(v=>v.storeNo===no).pop();if(d){go('done',{done:d,fresh:false,edited:false});keep(d)}else begin(no)},
 again(no){begin(no)},
 checkin(){return work('กำลังเช็คอิน',async()=>{
   const p=entry.photo,s=store(A.storeNo),q=await seal(p,'in',s);
@@ -550,18 +564,23 @@ step(k){go('step',{step:+k})},
 next(){const L=steps(),x=L[A.step];if(x.id==='sales'){if(D.sku.some(k=>F.sales[k]&&!/^\d+(\.\d+)?$/.test(F.sales[k]))){toast('จำนวนขายต้องเป็นตัวเลขเท่านั้น');return}F.salesOk=true}
   if(!x.d()){toast(x.why());return}save();
   const n=nextStep();if(n<0)go('visit');else go('step',{step:n})},
-toout(){go('out');locate()},
+toout(){const n=nextStep();if(n>=0){toast('ทำ '+steps()[n].t+' ให้เสร็จก่อน');return}go('out');locate();if(!F.out)camStart('out','environment')},
+edit(){return work('กำลังเปิดรายงาน',async()=>{
+  const v=Object.assign({},A.done,{edit:true}),f=mem.get('sedaap:'+v.id)||fromServer(await srv('visitReport',A.pin,v.id));
+  mem.del(dkey(v));V=v;F=Object.assign(blank(),JSON.parse(JSON.stringify(f)));go('visit')})},
+saveedit(){const n=nextStep();if(n>=0){toast('ทำ '+steps()[n].t+' ให้ครบก่อน');return}
+  return work('กำลังบันทึกการแก้ไข',async()=>{
+    if(!F.plan.photo.url)await send(F.plan.photo);
+    await srv('visitEdit',A.pin,V.id,payload());
+    const v=D.visits.find(x=>x.id===V.id)||A.done;mem.set('sedaap:'+V.id,F);mem.del(dkey(V));st&&clearTimeout(st);st=0;V=null;
+    go('done',{done:v,fresh:false,edited:true});keep(v)})},
 finish(){return work('กำลังส่งรายงาน',async()=>{
   await sync();
   const q=await seal(F.out,'out',store(V.storeNo),V.inAt);
   await Promise.all([F.plan.photo,F.out].filter(p=>!p.url).map(send));
   const v0=V.id;own(v0,'out',blobOf(q.full));flush();
-  const r=await srv('visitFinish',A.pin,V.id,{planogram:{status:F.plan.status,photo:F.plan.photo.url,remark:F.plan.remark},
-    stock:D.sku.map(k=>({sku:k,status:F.stock[k].s==='มี'?'มีสินค้า':'Out of Stock',reason:F.stock[k].reason,action:F.stock[k].action})),
-    sales:D.showSales?D.sku.map(k=>({sku:k,qty:Number(F.sales[k])||0})):[],
-    posm:D.posm.map(k=>({name:k,status:F.posm[k]})),
-    issues:F.issue.has?Object.keys(F.issue.items).map(k=>({type:k,detail:F.issue.items[k].detail,action:F.issue.items[k].action})):[]},{photo:F.out.url,gps:place()});
-  mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);[F.out,F.plan.photo].forEach(p=>delete raw[p.id]);keepD();V=null;go('done',{done:r,fresh:true});keep(r)})},
+  const r=await srv('visitFinish',A.pin,V.id,payload(),{photo:F.out.url,gps:place()});
+  D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);[F.out,F.plan.photo].forEach(p=>delete raw[p.id]);keepD();V=null;go('done',{done:r,fresh:true,edited:false});keep(r)})},
 askcancel(){sheet('<h2>ยกเลิกเช็คอินสาขานี้?</h2><p>ข้อมูลที่กรอกไว้ใน '+esc(thai(store(V.storeNo).name))+' จะหายไป</p><button class="btn line" data-a="close">ทำงานต่อ</button><button class="btn out" data-a="cancel">ยกเลิกเช็คอิน</button>')},
 close:closeSheet,
 cancel(){closeSheet();return work('กำลังยกเลิก',async()=>{await sync();await srv('visitCancel',A.pin,V.id);mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==V.id);keepD();V=null;go('home')})},
@@ -579,7 +598,7 @@ qty(k,j){const s=same(k),n=Math.max(0,(Number(F.sales[s])||0)+Number(j));F.sales
 posm(k,j){F.posm[D.posm[k]]=j;up()},
 issue(k){F.issue.has=k==='1';up()},
 topic(k){const t=ISSUES[k];if(F.issue.items[t])delete F.issue.items[t];else F.issue.items[t]={detail:'',action:''};up()},
-logout(){flush();try{sessionStorage.removeItem('sedaap:pin')}catch(e){}D=null;V=null;go('login',{pin:'',err:'',q:''})}
+logout(){flush();try{localStorage.removeItem('sedaap:pin')}catch(e){}D=null;V=null;go('login',{pin:'',err:'',q:''})}
 };
 function up(){save();render()}
 const TYPE={
@@ -597,7 +616,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();camSto
 // เปิดจาก LINE: ส่งต่อไปเบราว์เซอร์ของเครื่อง เพราะกล้องและการเพิ่มไอคอนใช้ใน LINE ไม่ได้เต็มที่
 if(!inScript&&/\bLine\//.test(navigator.userAgent)&&!/openExternalBrowser/.test(location.search))location.replace(location.pathname+'?openExternalBrowser=1');
 render();if(!inScript)post('visitWarm',[]).catch(()=>{});
-(()=>{let p='';try{p=sessionStorage.getItem('sedaap:pin')||''}catch(e){}if(/^\d{4}$/.test(p)){A.pin=p;render();login(p)}})();
+(()=>{let p='';try{p=localStorage.getItem('sedaap:pin')||''}catch(e){}if(/^\d{4}$/.test(p)){A.pin=p;render();login(p)}})();
 </script>
 </body>
 </html>
