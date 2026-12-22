@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbygBHRlnJDg2Oc1dnWNBv3sLyrPuen9fhI5zODWrnVQ3O-wl4ru8P_XWrJk-bJTMtaF8w/exec';
-const PAGE=document.body.dataset.page,SUP=PAGE==='sup',CLIENT=PAGE==='client',KEY='sedaap:view:'+PAGE;
+const PAGE=document.body.dataset.page,SUP=PAGE==='sup',CLIENT=PAGE==='client',OPEN=!SUP,KEY='sedaap:view:'+PAGE;
 const TITLE={sup:'ดูแลทีมจัดเรียง',agency:'แดชบอร์ด Agency',client:'รายงานจัดเรียงสินค้า'}[PAGE];
 const TZ='Asia/Bangkok';
 /* แสดงเฉพาะพนักงานจัดเรียง ถ้าวันหนึ่งต้องการ Promoter ด้วย เปลี่ยนเป็น true */
@@ -117,7 +117,8 @@ let pin='',D=null,err='',load=false,U={};
 const box={get(){try{return localStorage.getItem(KEY)||''}catch(e){return''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
 /* ลิงก์แบบ agency.html#รหัส เข้าได้ทันทีโดยไม่ต้องพิมพ์ */
 const fromLink=()=>{try{return decodeURIComponent(location.hash.slice(1)).trim()}catch(e){return location.hash.slice(1)}};
-pin=fromLink()||box.get();
+pin=OPEN?'':fromLink()||box.get();
+if(OPEN){box.set('');if(location.hash)history.replaceState(null,'',location.pathname)}
 let fresh=false;
 
 async function call(fn,...args){
@@ -128,8 +129,8 @@ async function call(fn,...args){
 let seq=0;
 async function refresh(){
   const q=++seq;load=true;err='';draw();
-  try{const r=await call('viewData',U.from,U.to);if(q!==seq)return;D=only(r);fresh=true;box.set(pin)}
-  catch(e){if(q!==seq)return;err=e.message;if(/รหัส/.test(err)){D=null;pin='';box.set('')}}
+  try{const r=await call('viewData',U.from,U.to);if(q!==seq)return;D=only(r);fresh=true;if(!OPEN)box.set(pin)}
+  catch(e){if(q!==seq)return;err=e.message;if(OPEN){if(/รหัส/.test(err))err='ระบบหลังบ้านยังไม่ได้อัปเดต ให้แจ้งผู้ดูแลระบบ'}else if(/รหัส/.test(err)){D=null;pin='';box.set('')}}
   load=false;draw();
 }
 
@@ -333,6 +334,7 @@ function stageOn(){
 /* ---------- หน้าจอ ---------- */
 function draw(){
   if(!D&&load){root.innerHTML='<div class="splash">'+slab()+'<span role="status">กำลังเปิด'+TITLE+'</span></div>';return}
+  if(!D&&OPEN){root.innerHTML='<div class="splash">'+slab()+'<p role="alert" style="text-align:center;padding:0 20px">'+esc(err)+'</p><button class="btn" style="background:var(--gold);color:var(--ink);width:220px" data-a="reload">ลองอีกครั้ง</button></div>';return}
   if(!D){
     root.innerHTML='<div class="login"><form>'+slab()+'<h1>'+TITLE+'</h1><input id="code" type="password" autocomplete="current-password" placeholder="ใส่รหัส" aria-label="รหัสเข้าใช้งาน" value="'+esc(pin)+'"><p class="e" role="alert">'+esc(err)+'</p><button class="btn"'+(load?' disabled':'')+'>'+(load?'กำลังเข้าระบบ':'เข้าดูข้อมูล')+'</button></form></div>';
     root.querySelector('form').onsubmit=e=>{e.preventDefault();pin=root.querySelector('#code').value.trim();if(pin&&!load)refresh()};
@@ -342,7 +344,7 @@ function draw(){
   const f=SUP?'<button data-a="day" data-k="-1" aria-label="วันก่อนหน้า">‹</button><input type="date" data-c="day" value="'+U.from+'" max="'+t+'" aria-label="เลือกวัน">'+(U.from<t?'<button data-a="day" data-k="1" aria-label="วันถัดไป">›</button><button data-a="today">วันนี้</button>':'')
    :'<div class="seg">'+[['today','วันนี้'],['week','7 วัน'],['month','เดือนนี้'],['own','เลือกเอง']].map(x=>'<button data-a="rg" data-k="'+x[0]+'" aria-pressed="'+(U.rg===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+(U.rg==='own'?'<input type="date" data-c="from" value="'+U.from+'" aria-label="ตั้งแต่วันที่"><input type="date" data-c="to" value="'+U.to+'" aria-label="ถึงวันที่">':'')+
     (SHOW_PROMOTER?'<select data-c="kind" aria-label="ประเภทพนักงาน">'+[['','จัดเรียงและ Promoter'],['M','จัดเรียง'],['P','Promoter']].map(x=>'<option value="'+x[0]+'"'+(U.kind===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>':'')+'<select data-c="prov" aria-label="จังหวัด"><option value="">ทุกจังหวัด</option>'+pr.map(p=>'<option'+(U.prov===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select><button data-a="csv">ดาวน์โหลด</button>';
-  root.innerHTML='<header><div class="wrap"><div class="r"><img src="icon-192.png" alt="Mi Sedaap"><div><h1>'+TITLE+'</h1><p class="m">'+(load?'กำลังโหลดข้อมูล':'ข้อมูลเมื่อ '+clock(D.updatedAt)+' น.')+'</p></div><button class="lk" data-a="reload">โหลดใหม่</button><button class="lk" data-a="logout">ออก</button></div><div class="f">'+f+'</div><div class="scene"><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p><div class="key">'+(SUP?[['#12A066','เช็คเอาท์แล้ว'],['#FFC62B','อยู่ในสาขา'],['#8FA3E6','ยังไม่เข้า']]:[['#12A066','ตรงตามแบบ'],['#FFC62B','ตรงบางส่วน'],['#E0202A','ไม่ตรง'],['#8FA3E6','ยังไม่เข้า']]).map(x=>'<span style="--c:'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div></div></header><div class="wrap"><main class="'+(load?'dim':fresh?'fresh':'')+'">'+(err?'<p class="err" role="alert">'+esc(err)+'</p>':'')+(SUP?supMain():dashMain())+'</main></div>';
+  root.innerHTML='<header><div class="wrap"><div class="r"><img src="icon-192.png" alt="Mi Sedaap"><div><h1>'+TITLE+'</h1><p class="m">'+(load?'กำลังโหลดข้อมูล':'ข้อมูลเมื่อ '+clock(D.updatedAt)+' น.')+'</p></div><button class="lk" data-a="reload">โหลดใหม่</button>'+(OPEN?'':'<button class="lk" data-a="logout">ออก</button>')+'</div><div class="f">'+f+'</div><div class="scene"><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p><div class="key">'+(SUP?[['#12A066','เช็คเอาท์แล้ว'],['#FFC62B','อยู่ในสาขา'],['#8FA3E6','ยังไม่เข้า']]:[['#12A066','ตรงตามแบบ'],['#FFC62B','ตรงบางส่วน'],['#E0202A','ไม่ตรง'],['#8FA3E6','ยังไม่เข้า']]).map(x=>'<span style="--c:'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div></div></header><div class="wrap"><main class="'+(load?'dim':fresh?'fresh':'')+'">'+(err?'<p class="err" role="alert">'+esc(err)+'</p>':'')+(SUP?supMain():dashMain())+'</main></div>';
   if(!load)fresh=false;stageOn();count();fill();
 }
 const ACT={
@@ -366,6 +368,6 @@ const tip=e=>{const b=e.target.closest&&e.target.closest('[data-tip]'),t=documen
 document.addEventListener('pointerover',tip);document.addEventListener('focusin',tip);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 if(SUP)setInterval(()=>{if(D&&!load&&!document.hidden&&!dlg.classList.contains('on')&&U.from===ymd(Date.now()))refresh()},18e4);
-addEventListener('hashchange',()=>{const k=fromLink();if(k&&k!==pin){pin=k;D=null;refresh()}});
-if(pin)refresh();else draw();
+addEventListener('hashchange',()=>{const k=OPEN?'':fromLink();if(k&&k!==pin){pin=k;D=null;refresh()}});
+if(pin||OPEN)refresh();else draw();
 })();
