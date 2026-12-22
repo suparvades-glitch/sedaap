@@ -152,6 +152,10 @@ input:focus,textarea:focus{border-color:var(--blue);outline:0}
 .pad .del{background:none;color:#fff;font-size:18px;font-weight:600}
 .err{min-height:26px;font-weight:600;color:var(--gold)}
 
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.snapd{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;text-align:center;color:var(--ink)!important}
+.snapd img,.snapd .ph{display:grid;place-items:center;width:100%;aspect-ratio:3/4;object-fit:contain;background:#071C6B;color:var(--mute);font-size:15px}
+.snapd .ph{background:var(--tint)}.snapd b{display:block;padding:8px;font-size:16px}
 .tick{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:14px auto 0}
 .tick svg{width:46px;height:46px}
 #busy{position:fixed;inset:0;background:rgba(7,20,75,.72);color:#fff;display:none;place-items:center;text-align:center;z-index:30;padding:30px;font-weight:700;font-size:20px}
@@ -236,22 +240,33 @@ const total=()=>D.sku.reduce((a,k)=>a+(Number(F.sales[k])||0),0);
 const nextStep=()=>steps().findIndex(s=>!s.d());
 
 /* ---------- รูปและตำแหน่ง ---------- */
-async function shrink(file,lines){
-  const url=URL.createObjectURL(file);
-  try{
-    const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('เปิดรูปนี้ไม่ได้ กรุณาถ่ายใหม่'));i.src=url});
-    const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-    let f=Math.max(16,Math.round(c.width/30));
-    const face=n=>'600 '+n+"px 'Anuphan Variable','Noto Sans Thai',sans-serif";
-    x.font=face(f);const w=Math.max(...lines.map(l=>x.measureText(l).width));
-    if(w>c.width-f*2){f=Math.floor(f*(c.width-f*2)/w);x.font=face(f)}
-    const h=f*1.5*lines.length+f;x.fillStyle='rgba(7,20,75,.72)';x.fillRect(0,c.height-h,c.width,h);
-    x.fillStyle='#fff';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,f,c.height-h+f*.5+f*1.5*(i+.5)));
-    const t=document.createElement('canvas'),q=Math.min(1,480/c.width);t.width=c.width*q;t.height=c.height*q;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
-    return{full:c.toDataURL('image/jpeg',.78),thumb:t.toDataURL('image/jpeg',.6)};
-  }finally{URL.revokeObjectURL(url)}
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('เปิดรูปนี้ไม่ได้ กรุณาถ่ายใหม่'));i.src=src});
+function draw(im,lines){
+  const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  if(lines){
+    const m=Math.min(c.width,c.height*1.05),pad=Math.round(m/26),max=c.width-pad*2;
+    const rows=lines.map((t,i)=>{let f=Math.round(m/(i?27:17));const face=()=>{x.font=(i?'600 ':'700 ')+f+"px 'Anuphan Variable','Noto Sans Thai',sans-serif"};face();while(x.measureText(t).width>max&&f>12){f--;face()}return{t,font:x.font,h:f*1.42}});
+    const h=rows.reduce((a,r)=>a+r.h,0)+pad*1.1;let y=c.height-h+pad*.55;
+    x.fillStyle='rgba(7,28,107,.82)';x.fillRect(0,c.height-h,c.width,h);x.fillStyle='#FFC62B';x.fillRect(0,c.height-h,c.width,Math.max(3,c.width/200));
+    x.textBaseline='middle';rows.forEach((r,i)=>{x.font=r.font;x.fillStyle=i?'#fff':'#FFC62B';x.fillText(r.t,pad,y+r.h/2);y+=r.h});
+  }
+  const t=document.createElement('canvas'),q=Math.min(1,480/c.width);t.width=c.width*q;t.height=c.height*q;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  return{full:c.toDataURL('image/jpeg',lines?.8:.93),thumb:t.toDataURL('image/jpeg',.6)};
+}
+async function shrink(file,lines){const url=URL.createObjectURL(file);try{return draw(await load(url),lines)}finally{URL.revokeObjectURL(url)}}
+const dayText=()=>new Date().toLocaleDateString('th-TH',{dateStyle:'medium',timeZone:TZ});
+const hold={};  // รูปที่ตีตราแล้ว ใช้โชว์หน้าเช็คเอาท์ได้ทันที
+/** ใส่ชื่อสาขาและเวลาจริงบนรูป แล้วส่ง (เรียกตอนกดเช็คอิน / เช็คเอาท์) */
+async function seal(p,kind,s,inAt){
+  if(p.url)return;
+  if(!raw[p.id])throw new Error('รูปหายไป กรุณาถ่ายใหม่');
+  if(!raw[p.id].sealed){
+    const t=clock(Date.now()),d=draw(await load(raw[p.id].full),[kind==='in'?'เช็คอิน '+t+' น.':'เช็คอิน '+clock(inAt)+'  เช็คเอาท์ '+t+' น.',thai(s.name)+' (Makro '+s.no+')',D.user.name+'  '+dayText()]);
+    raw[p.id]={full:d.full,sealed:true};p.thumb=d.thumb;
+  }
+  const full=raw[p.id].full;await send(p);return full;
 }
 const raw={};   // รูปเต็มที่รอส่ง (อยู่ในหน่วยความจำเท่านั้น)
 function send(p){
@@ -265,11 +280,11 @@ async function take(kind,file){
   if(file.type&&!/^image\//.test(file.type)){toast('ไฟล์นี้ไม่ใช่รูปภาพ');return}
   const s=store(V?V.storeNo:A.storeNo),label={in:'เช็คอิน',plan:'ชั้นวาง',out:'เช็คเอาท์'}[kind];
   await work('กำลังเตรียมรูป',async()=>{
-    const r=await shrink(file,[label+' '+thai(s.name),D.user.name+'  '+new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:TZ})]);
-    const p={id:uid(),url:'',thumb:r.thumb,label:label+' '+s.no+' '+thai(s.name)+' '+D.user.name};
+    const r=await shrink(file,kind==='plan'?[thai(s.name)+' (Makro '+s.no+')','ชั้นวาง '+clock(Date.now())+' น.  '+dayText(),D.user.name]:null);
+    const p={id:uid(),url:'',wait:kind!=='plan',thumb:r.thumb,label:label+' '+s.no+' '+thai(s.name)+' '+D.user.name};
     raw[p.id]={full:r.full};
     if(kind==='in')entry.photo=p;else if(kind==='plan')F.plan.photo=p;else F.out=p;
-    send(p).catch(()=>{});save();render();
+    if(kind==='plan')send(p).catch(()=>{});save();render();
   });
 }
 /* กล้องในแอป ถ้าเปิดไม่ได้ให้เลือกทางอื่นเสมอ */
@@ -308,10 +323,10 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
 window.addEventListener('appinstalled',()=>{ask=null;toast('เพิ่มไอคอนแล้ว ครั้งหน้าเปิดจากหน้าโฮมได้เลย')});
 
 function shot(kind,p,title,hint,front){
-  return '<button class="shot'+(p?' has':'')+'" data-a="cam" data-k="'+kind+'" data-j="'+(front?'user':'environment')+'">'+(p?'<img alt="รูปที่ถ่ายแล้ว" src="'+p.thumb+'"><span class="tag"><span>'+(p.url?'ส่งรูปแล้ว':p.err?'ส่งรูปไม่สำเร็จ':'กำลังส่งรูป')+'</span><span style="color:var(--blue);text-decoration:underline">ถ่ายใหม่</span></span>'
+  return '<button class="shot'+(p?' has':'')+'" data-a="cam" data-k="'+kind+'" data-j="'+(front?'user':'environment')+'">'+(p?'<img alt="รูปที่ถ่ายแล้ว" src="'+p.thumb+'"><span class="tag"><span>'+(p.url?'ส่งรูปแล้ว':p.wait&&!p.err?'รูปพร้อมแล้ว':p.err?'ส่งรูปไม่สำเร็จ':'กำลังส่งรูป')+'</span><span style="color:var(--blue);text-decoration:underline">ถ่ายใหม่</span></span>'
    :'<span class="ask">'+I.cam+'<b>'+title+'</b><span class="mute">'+hint+'</span></span>')+
    '</button>'+
-   (p&&p.err?'<div class="note bad"><span>อินเทอร์เน็ตอาจหลุด รูปยังอยู่ในเครื่อง</span><button data-a="resend" data-k="'+kind+'">ส่งอีกครั้ง</button></div>':'');
+   (p&&p.err&&!p.wait?'<div class="note bad"><span>อินเทอร์เน็ตอาจหลุด รูปยังอยู่ในเครื่อง</span><button data-a="resend" data-k="'+kind+'">ส่งอีกครั้ง</button></div>':'');
 }
 function locate(){
   if(!navigator.geolocation){GPS={state:'no'};render();return}
@@ -357,8 +372,25 @@ out(){const s=store(V.storeNo);
   return head('เช็คเอาท์ '+thai(s.name),'งานครบแล้ว ถ่ายรูปก่อนออก','visit')+'<div class="body">'+shot('out',F.out,'ถ่ายรูปชั้นวางหลังจัดเสร็จ','หรือหน้าร้านก่อนออก')+gps()+'<div class="list">'+steps().map((x,i)=>'<button class="row" data-a="step" data-k="'+i+'"><span class="dot ok">'+I.ok+'</span><span class="t"><b>'+x.t+'</b><span class="mute">'+esc(x.s())+'</span></span><span class="chev">แก้ไข</span></button>').join('')+'</div></div><div class="foot"><button class="btn out" data-a="finish"'+(F.out&&GPS.state!=='wait'?'':' disabled')+'>'+(!F.out?'ถ่ายรูปก่อน แล้วเช็คเอาท์':GPS.state==='wait'?'รอตำแหน่งสักครู่':'ส่งรายงานและเช็คเอาท์')+'</button></div>'},
 
 done(){const v=A.done,s=store(v.storeNo),left=D.stores.filter(x=>!D.visits.some(y=>y.storeNo===x.no)).length;
-  return head(thai(s.name),'Makro '+s.no,'home')+'<div class="body">'+(A.fresh?'<div class="tick">'+I.ok+'</div>':'')+'<h2 style="text-align:center">'+(A.fresh?'ส่งรายงานและเช็คเอาท์แล้ว':'สาขานี้เสร็จแล้ว')+'</h2><div class="card">'+punch(v.inAt,v.outAt).replace('"punch"','"punch solo"')+'</div><p class="mute" style="text-align:center">อยู่ในสาขา '+span(v.inAt,v.outAt)+'</p></div><div class="foot">'+(A.fresh?'<button class="btn" data-a="home">'+(left?'ไปสาขาถัดไป เหลือ '+left+' สาขา':'กลับหน้าแรก')+'</button>':'<button class="btn" data-a="home">กลับหน้าแรก</button><button class="txt" data-a="again" data-k="'+esc(v.storeNo)+'">เข้าสาขานี้อีกรอบ</button>')+'</div>'}
+  return head(thai(s.name),'Makro '+s.no,'home')+'<div class="body">'+(A.fresh?'<div class="tick">'+I.ok+'</div>':'')+'<h2 style="text-align:center">'+(A.fresh?'ส่งรายงานและเช็คเอาท์แล้ว':'สาขานี้เสร็จแล้ว')+'</h2><div class="card">'+punch(v.inAt,v.outAt).replace('"punch"','"punch solo"')+'</div><p class="mute" style="text-align:center">อยู่ในสาขา '+span(v.inAt,v.outAt)+'</p>'+saved(v)+'</div><div class="foot">'+(A.fresh?'<button class="btn" data-a="home">'+(left?'ไปสาขาถัดไป เหลือ '+left+' สาขา':'กลับหน้าแรก')+'</button>':'<button class="btn" data-a="home">กลับหน้าแรก</button><button class="txt" data-a="again" data-k="'+esc(v.storeNo)+'">เข้าสาขานี้อีกรอบ</button>')+'</div>'}
 };
+/* รูปเข้า–ออก ให้กดเซฟ */
+function saved(v){
+  const h=hold[v.id]||{};
+  return '<div class="two2">'+[['in','รูปเช็คอิน'],['out','รูปเช็คเอาท์']].map(x=>'<button class="snapd" data-a="big" data-k="'+x[0]+'"'+(h[x[0]]?'':' disabled')+'>'+(h[x[0]]?'<img src="'+h[x[0]]+'" alt="'+x[1]+'">':'<span class="ph">'+(h.fail?'โหลดรูปไม่ได้':'กำลังโหลดรูป')+'</span>')+'<b>'+x[1]+'</b></button>').join('')+'</div>'+
+   (h.in&&h.out?'<button class="btn line" data-a="keepall">เซฟรูปลงเครื่อง</button><p class="mute" style="text-align:center">หรือแตะรูปให้ใหญ่ แล้วกดค้างที่รูปเพื่อบันทึก</p>':h.fail?'<button class="btn line" data-a="rekeep">โหลดรูปอีกครั้ง</button>':'');
+}
+async function keep(v){
+  const h=hold[v.id]=hold[v.id]||{};h.fail=false;if(h.in&&h.out)return;
+  try{const r=await srv('visitMyPhotos',A.pin,v.id);h.in=h.in||r.in;h.out=h.out||r.out;h.fail=!h.in||!h.out}catch(e){h.fail=true}
+  if(A.view==='done'&&A.done.id===v.id)render();
+}
+const toFile=(d,n)=>{const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],n,{type:'image/jpeg'})};
+async function saveFiles(keys){
+  const v=A.done,h=hold[v.id],s=store(v.storeNo),fs=keys.map(k=>toFile(h[k],(k==='in'?'checkin':'checkout')+' '+s.no+' '+thai(s.name).replace(/[\\/:*?"<>|]/g,' ')+' '+new Date(v.inAt).toLocaleDateString('sv-SE',{timeZone:TZ})+'.jpg'));
+  if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs});return}catch(e){if(e.name==='AbortError')return}}
+  fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},i*500));toast('บันทึกรูปแล้ว');
+}
 const rank=v=>!v?1:v.status==='Open'?0:2;
 
 const FORM={
@@ -415,25 +447,28 @@ home(){V=null;go('home')},visit(){go('visit')},gps:locate,
 open(no){const o=D.visits.find(v=>v.status==='Open');
   if(o&&o.storeNo!==no){toast('เช็คเอาท์จาก '+thai(store(o.storeNo).name)+' ก่อน');return}
   if(o)return enter(o);
-  const d=D.visits.filter(v=>v.storeNo===no).pop();if(d)go('done',{done:d,fresh:false});else begin(no)},
+  const d=D.visits.filter(v=>v.storeNo===no).pop();if(d){go('done',{done:d,fresh:false});keep(d)}else begin(no)},
 again(no){begin(no)},
-checkin(){return work('กำลังเช็คอิน',async()=>{if(!entry.photo.url)await send(entry.photo);const v=await srv('visitCheckIn',A.pin,{id:entry.id,storeNo:A.storeNo,photo:entry.photo.url,gps:place()});D.visits=D.visits.filter(x=>x.id!==v.id).concat(v);enter(v);toast('เช็คอินแล้ว เวลา '+clock(v.inAt)+' น.')})},
+checkin(){return work('กำลังเช็คอิน',async()=>{const full=await seal(entry.photo,'in',store(A.storeNo));if(full)hold[entry.id]={in:full};const v=await srv('visitCheckIn',A.pin,{id:entry.id,storeNo:A.storeNo,photo:entry.photo.url,gps:place()});D.visits=D.visits.filter(x=>x.id!==v.id).concat(v);enter(v);toast('เช็คอินแล้ว เวลา '+clock(v.inAt)+' น.')})},
 step(k){go('step',{step:+k})},
 next(){const L=steps(),x=L[A.step];if(x.id==='sales'){if(D.sku.some(k=>F.sales[k]&&!/^\d+(\.\d+)?$/.test(F.sales[k]))){toast('จำนวนขายต้องเป็นตัวเลขเท่านั้น');return}F.salesOk=true}
   if(!x.d()){toast(x.why());return}save();
   const n=nextStep();if(n<0)go('visit');else go('step',{step:n})},
 toout(){go('out');locate()},
 finish(){return work('กำลังส่งรายงาน',async()=>{
-  for(const p of [F.plan.photo,F.out])if(!p.url)await send(p);
+  if(!F.plan.photo.url)await send(F.plan.photo);
+  const full=await seal(F.out,'out',store(V.storeNo),V.inAt);if(full)hold[V.id]=Object.assign(hold[V.id]||{},{out:full});save();
   const r=await srv('visitFinish',A.pin,V.id,{planogram:{status:F.plan.status,photo:F.plan.photo.url,remark:F.plan.remark},
     stock:D.sku.map(k=>({sku:k,status:F.stock[k].s==='มี'?'มีสินค้า':'Out of Stock',reason:F.stock[k].reason,action:F.stock[k].action})),
     sales:D.showSales?D.sku.map(k=>({sku:k,qty:Number(F.sales[k])||0})):[],
     posm:D.posm.map(k=>({name:k,status:F.posm[k]})),
     issues:F.issue.has?Object.keys(F.issue.items).map(k=>({type:k,detail:F.issue.items[k].detail,action:F.issue.items[k].action})):[]},{photo:F.out.url,gps:place()});
-  mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);V=null;go('done',{done:r,fresh:true})})},
+  mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==r.id).concat(r);V=null;go('done',{done:r,fresh:true});keep(r)})},
 askcancel(){sheet('<h2>ยกเลิกเช็คอินสาขานี้?</h2><p>ข้อมูลที่กรอกไว้ใน '+esc(thai(store(V.storeNo).name))+' จะหายไป</p><button class="btn line" data-a="close">ทำงานต่อ</button><button class="btn out" data-a="cancel">ยกเลิกเช็คอิน</button>')},
 close:closeSheet,
 cancel(){closeSheet();return work('กำลังยกเลิก',async()=>{await srv('visitCancel',A.pin,V.id);mem.del('sedaap:'+V.id);D.visits=D.visits.filter(x=>x.id!==V.id);V=null;go('home')})},
+keepall(){saveFiles(['in','out'])},rekeep(){keep(A.done);render()},
+big(k){sheet('<button class="btn line" data-a="close">ปิดรูป</button><img src="'+hold[A.done.id][k]+'" alt=""><button class="btn" data-a="keep1" data-k="'+k+'">เซฟรูปนี้</button>')},keep1(k){saveFiles([k])},
 zoom(k){sheet('<button class="btn line" data-a="close">ปิดรูป</button><img src="'+IMG.plan[k]+'" alt="แบบการจัดเรียง">')},
 resend(k){const p=k==='in'?entry.photo:k==='plan'?F.plan.photo:F.out;send(p).catch(e=>toast(e.message));render()},
 plan(k){F.plan.status=k;up()},
