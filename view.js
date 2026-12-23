@@ -162,7 +162,7 @@ function norm(d){d.f4=d.f4||{month:d.to.slice(0,7),need:4,n:{}};d.reports.forEac
 const posmTag=s=>'<span class="tag '+({'มี':'g','ชำรุด':'y'}[s]||'r')+'">'+esc(tr(s))+'</span>';
 
 let pin='',D=null,err='',load=false;
-const today=()=>ymd(Date.now()),base=()=>({tab:'sum',rg:'month',from:today().slice(0,8)+'01',to:today(),store:'',prov:''});
+const today=()=>ymd(Date.now()),base=()=>({tab:'sum',rg:'month',from:today().slice(0,8)+'01',to:today(),store:'',prov:'',ps:''});
 let U=SUP?{from:today(),to:today(),tab:'team',st:''}:base();
 const box={get(){try{return localStorage.getItem(KEY)||''}catch(e){return''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
 const fromLink=()=>{try{return decodeURIComponent(location.hash.slice(1)).trim()}catch(e){return location.hash.slice(1)}};
@@ -175,18 +175,23 @@ async function call(fn,...args){
   return r.result;
 }
 let seq=0;
-const LAST='sedaap:v4:'+PAGE,sign=d=>JSON.stringify(Object.assign({},d,{updatedAt:0}));
+const LAST='sedaap:v5:'+PAGE,sign=d=>JSON.stringify(Object.assign({},d,{updatedAt:0}));
 async function refresh(fresh){
   const q=++seq,k=U.from+'|'+U.to;err='';
   if(!D||D.from!==U.from||D.to!==U.to){
     let c=null;try{c=JSON.parse(localStorage.getItem(LAST))}catch(e){}
-    D=c&&c.k===k&&(OPEN||c.p===pin)?norm(c.D):D;
+    const mine=c&&(OPEN||c.p===pin);
+    // วันใหม่หรือช่วงใหม่: วางโครงหน้าให้ก่อน ตัวเลขตามมา
+    D=mine&&c.k===k?norm(c.D):D||(mine?Object.assign(norm(c.D),{from:'',visits:c.D.visits?[]:undefined,reports:[],live:[],f4:Object.assign({},c.D.f4,{n:{}})}):D);
   }
   load=true;draw();
   try{
     const r=norm(await call('viewData',U.from,U.to,fresh===true));if(q!==seq)return;
+    const T=r.thumbs||{},old=r.stale;delete r.thumbs;delete r.stale;
+    await Promise.all(Object.keys(T).filter(i=>!pics[i]).map(async i=>{try{const b=await toBlob(T[i]);pics[i]=URL.createObjectURL(b);cput(i,b)}catch(e){}}));if(q!==seq)return;
     const same=D&&sign(D)===sign(r);D=r;if(!OPEN)box.set(pin);
     try{localStorage.setItem(LAST,JSON.stringify({k,p:OPEN?'':pin,D:r}))}catch(e){}
+    if(old){draw();return refresh(true)}   // ได้ชุดล่าสุดที่จำไว้ก่อน แล้วขอชุดใหม่ต่อทันที
     load=false;if(same)return stamp();
   }catch(e){if(q!==seq)return;err=e.message;if(!OPEN&&/รหัส/.test(err)){D=null;pin='';box.set('');try{localStorage.removeItem(LAST)}catch(x){}}}
   load=false;draw();
@@ -281,13 +286,14 @@ const was={};
 /* v = 0-100, start = ค่าที่แท่งเริ่มก่อนขยับ */
 const col=(k,v,label,name,sub,tone,start)=>'<button class="col" data-a="spin" aria-label="'+esc(name+' '+label+(sub?' '+sub.replace(/<[^>]+>/g,''):''))+'"><span class="hold"><span class="cub"><s></s><s></s><s></s><s></s></span>'+(v?'<span class="fil '+tone+'" data-h="'+v+'" data-id="'+esc(k)+'" style="--h:'+(was[k]??start)+'%"><s></s><s></s><s></s><s></s></span>':'')+'</span><b>'+label+'</b><span class="nm">'+esc(name)+'</span>'+(sub?'<span class="m">'+sub+'</span>':'')+'</button>';
 const sec=(i,note,body)=>'<section class="sec box"><div class="hd"><i>'+(i+1)+'</i><h2>'+STEP[i]+'</h2></div><p class="m">'+note+'</p>'+body+'</section>';
-const pass=x=>(!U.store||(x.storeNo||x.no)===U.store)&&(!U.prov||(D.stores.find(s=>s.no===(x.storeNo||x.no))||x).province===U.prov);
+const isPs=no=>!!(D.stores.find(s=>s.no===no)||{}).perfect;
+const pass=x=>(!U.ps||isPs(x.storeNo||x.no)===(U.ps==='y'))&&(!U.store||(x.storeNo||x.no)===U.store)&&(!U.prov||(D.stores.find(s=>s.no===(x.storeNo||x.no))||x).province===U.prov);
 const rows=()=>D.reports.filter(pass);
 const zones=new Set();
 /* สาขาที่เช็คอินแล้วแต่ยังไม่ส่งรายงาน */
 const openAt=no=>(D.live||[]).filter(v=>v.no===no&&v.open).sort(last)[0],been=no=>(D.live||[]).some(v=>v.no===no);
 const liveTag=v=>ymd(v.at)===today()?'<span class="tag y">'+L('อยู่ในสาขา','In store now')+'</span><br><span class="m">'+L('เข้า ','since ')+clock(v.at)+'</span>':'<span class="tag r">'+L('ยังไม่ส่งรายงาน','Report pending')+'</span><br><span class="m">'+day(v.at)+'</span>';
-const storeTable=(S,G)=>'<div class="tw"><table><thead><tr><th>'+L('สาขา','Store')+'</th><th>'+L('ล่าสุด','Latest report')+'</th><th>'+L('ชั้นวางล่าสุด','Latest shelf status')+'</th><th>'+L('F4 เดือน','F4 ')+monthName()+'</th><th class="n">OSA</th><th class="n">POSM</th><th class="n">'+L('ปัญหา','Issues')+'</th></tr></thead><tbody>'+S.map(s=>({s,a:(G[s.no]||[]).slice().sort(last)})).sort((x,y)=>(y.a.length>0)-(x.a.length>0)||!!openAt(y.s.no)-!!openAt(x.s.no)||(x.a.length?last(x.a[0],y.a[0]):0)).map(({s,a})=>{const r=a[0],c=sum(a,x=>x.checked),p=a.flatMap(x=>x.posm),i=sum(a,x=>x.issues.length),no='<span class="m">-</span>';return '<tr><td>'+(r?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+esc(nm(s.name))+'</button>':'<b>'+esc(nm(s.name))+'</b>')+'<br><span class="m">Makro '+esc(s.no)+(s.zone?' '+esc(s.province):'')+'</span></td><td style="white-space:nowrap">'+(r?day(r.at)+'<br><span class="m">'+a.length+L(' รายงาน',a.length===1?' report':' reports')+'</span>':openAt(s.no)?liveTag(openAt(s.no)):'<span class="tag">'+L('ยังไม่เข้า','Not visited')+'</span>')+'</td><td>'+(r&&planOf(r)?planTag(planOf(r)):no)+'</td><td>'+f4Tag(vis(s.no),D.f4.need)+'</td><td class="n">'+(r?pct(c-sum(a,x=>x.oos.length),c):no)+'</td><td class="n">'+(r?pct(p.filter(good).length,p.length):no)+'</td><td class="n">'+(!r?no:i?'<span class="tag r">'+i+'</span>':'0')+'</td></tr>'}).join('')+'</tbody></table></div>';
+const storeTable=(S,G)=>'<div class="tw"><table><thead><tr><th>'+L('สาขา','Store')+'</th><th>'+L('ล่าสุด','Latest report')+'</th><th>'+L('ชั้นวางล่าสุด','Latest shelf status')+'</th><th>'+L('F4 เดือน','F4 ')+monthName()+'</th><th class="n">OSA</th><th class="n">POSM</th><th class="n">'+L('ปัญหา','Issues')+'</th></tr></thead><tbody>'+S.map(s=>({s,a:(G[s.no]||[]).slice().sort(last)})).sort((x,y)=>(y.a.length>0)-(x.a.length>0)||!!openAt(y.s.no)-!!openAt(x.s.no)||(x.a.length?last(x.a[0],y.a[0]):0)).map(({s,a})=>{const r=a[0],c=sum(a,x=>x.checked),p=a.flatMap(x=>x.posm),i=sum(a,x=>x.issues.length),no='<span class="m">-</span>';return '<tr><td>'+(r?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+esc(nm(s.name))+'</button>':'<b>'+esc(nm(s.name))+'</b>')+'<br><span class="m">Makro '+esc(s.no)+(s.zone?' '+esc(s.province):'')+(s.perfect?', Perfect Store':'')+'</span></td><td style="white-space:nowrap">'+(r?day(r.at)+'<br><span class="m">'+a.length+L(' รายงาน',a.length===1?' report':' reports')+'</span>':openAt(s.no)?liveTag(openAt(s.no)):'<span class="tag">'+L('ยังไม่เข้า','Not visited')+'</span>')+'</td><td>'+(r&&planOf(r)?planTag(planOf(r)):no)+'</td><td>'+f4Tag(vis(s.no),D.f4.need)+'</td><td class="n">'+(r?pct(c-sum(a,x=>x.oos.length),c):no)+'</td><td class="n">'+(r?pct(p.filter(good).length,p.length):no)+'</td><td class="n">'+(!r?no:i?'<span class="tag r">'+i+'</span>':'0')+'</td></tr>'}).join('')+'</tbody></table></div>';
 const mapBox=()=>'<section class="box"><h2>'+L('แผนที่การเข้าสาขา เดือน','Store visit map, ')+monthName()+'</h2><p class="m">'+L('แท่งสูงขึ้นและเปลี่ยนสีตามจำนวนครั้งที่เข้า ครบ '+D.f4.need+' ครั้งเป็นสีเขียว','Columns grow and change colour with each visit, and turn green at '+D.f4.need+' visits')+'</p><div id="map3"></div></section>';
 function putMap(){
   const e=document.getElementById('map3');if(!e)return;const G=by(D.reports,r=>r.storeNo);
@@ -396,7 +402,7 @@ const MAP=(()=>{
   function info(){
     const s=S.find(s=>s.no===sel),b=el.querySelector('.info');
     if(!s){b.innerHTML='<p class="m">'+L('แตะแท่งเพื่อดูชื่อสาขา ลากซ้ายขวาเพื่อหมุนแผนที่ ตำแหน่งสาขาเป็นค่าประมาณ','Select a column to see the store. Drag sideways to rotate. Store positions are approximate.')+'</p>';return}
-    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.staff&&!CLIENT?', '+esc(s.staff):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
+    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.perfect?', Perfect Store':'')+(s.staff&&!CLIENT?', '+esc(s.staff):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
   }
   function ui(){
     const zs=[...new Set(S.map(s=>s.zone).filter(Boolean))];if(zone&&!zs.includes(zone))zone='';
@@ -427,10 +433,10 @@ const MAP=(()=>{
 const opt=(v,t,on)=>'<option value="'+esc(v)+'"'+(v===on?' selected':'')+'>'+esc(t)+'</option>';
 function filters(){
   if(SUP){const t=today();return '<button data-a="day" data-k="-1">วันก่อนหน้า</button><label>วันที่<input type="date" data-c="day" value="'+U.from+'" max="'+t+'"></label>'+(U.from<t?'<button data-a="day" data-k="1">วันถัดไป</button><button data-a="today">วันนี้</button>':'')}
-  const pr=[...new Set(D.stores.map(s=>s.province))].filter(Boolean).sort(),st=D.stores.filter(s=>!U.prov||s.province===U.prov).sort((a,b)=>nm(a.name).localeCompare(nm(b.name),L('th','en'))),clean=U.rg==='month'&&!U.store&&!U.prov;
+  const pr=[...new Set(D.stores.map(s=>s.province))].filter(Boolean).sort(),st=D.stores.filter(s=>(!U.prov||s.province===U.prov)&&(!U.ps||s.perfect===(U.ps==='y'))).sort((a,b)=>nm(a.name).localeCompare(nm(b.name),L('th','en'))),clean=U.rg==='month'&&!U.store&&!U.prov&&!U.ps,np=D.stores.filter(s=>s.perfect).length;
   return '<label>'+L('ช่วงวันที่','Date range')+'<select data-c="rg">'+[['today',L('วันนี้','Today')],['week',L('7 วันล่าสุด','Last 7 days')],['month',L('เดือนนี้','This month')],['prev',L('เดือนที่แล้ว','Last month')],['own',L('เลือกวันที่เอง','Custom dates')]].map(x=>opt(x[0],x[1],U.rg)).join('')+'</select></label>'+
    (U.rg==='own'?'<label>'+L('ตั้งแต่','From')+'<input type="date" data-c="from" value="'+U.from+'"></label><label>'+L('ถึง','To')+'<input type="date" data-c="to" value="'+U.to+'"></label>':'')+
-   '<label>'+L('จังหวัด','Province')+'<select data-c="prov">'+opt('',L('ทุกจังหวัด','All provinces'),U.prov)+pr.map(p=>opt(p,p,U.prov)).join('')+'</select></label><label>'+L('สาขา','Store')+'<select data-c="store">'+opt('',L('ทุกสาขา','All stores'),U.store)+st.map(s=>opt(s.no,nm(s.name)+' ('+s.no+')',U.store)).join('')+'</select></label>'+
+   '<label>'+L('จังหวัด','Province')+'<select data-c="prov">'+opt('',L('ทุกจังหวัด','All provinces'),U.prov)+pr.map(p=>opt(p,p,U.prov)).join('')+'</select></label><label>Perfect Store<select data-c="ps">'+opt('',L('ทั้งหมด ('+D.stores.length+' สาขา)','All ('+D.stores.length+' stores)'),U.ps)+opt('y','Perfect Store ('+np+')',U.ps)+opt('n','Non-Perfect Store ('+(D.stores.length-np)+')',U.ps)+'</select></label><label>'+L('สาขา','Store')+'<select data-c="store">'+opt('',L('ทุกสาขา','All stores'),U.store)+st.map(s=>opt(s.no,nm(s.name)+' ('+s.no+')',U.store)).join('')+'</select></label>'+
    '<button data-a="clear"'+(clean?' disabled':'')+'>'+L('ล้างตัวเลือก','Clear filters')+'</button><button data-a="csv">'+L('ดาวน์โหลด','Download')+'</button>';
 }
 function draw(){
@@ -456,7 +462,7 @@ const ACT={
  csv(){
   const A=rows().sort((a,b)=>last(b,a));if(!A.length)return open(L('ดาวน์โหลดรายงาน','Download report'),'<p class="none">'+L('ช่วงนี้ยังไม่มีรายงานให้ดาวน์โหลด','There are no reports to download for this selection.')+'</p>');
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},who=CLIENT?[]:['พนักงาน'];
-  const T=[[...L(['วันที่','เวลา','เลขสาขา','สาขา','จังหวัด'],['Date','Time','Store no.','Store','Province']),...who,...L(['แบบสาขา','การจัดเรียง','หมายเหตุ','รูปหลังแก้','สินค้าที่เช็ค','สินค้าหมด','OSA','รายการที่หมด','เหลือน้อย','ป้ายและสื่อ','ปัญหา'],['Store type','Planogram','Remark','Corrected photo','Products checked','Out of stock','OSA','Out-of-stock products','Low stock','POSM','Issues'])]].concat(A.map(r=>[ymd(r.at),clock(r.at),r.storeNo,nm(r.store),r.province,...(CLIENT?[]:[r.staff]),r.type||'',planOf(r)?planName(planOf(r)):'',lines(r).map(x=>(x.sku?x.sku+': ':'')+planName(x.status)+(x.reason?' ('+tr(x.reason)+')':'')).join(', '),r.shelf.some(s=>s.after)?L('มี','Yes'):'',r.checked,r.oos.length,pct(r.checked-r.oos.length,r.checked),r.oos.map(x=>x.sku+(x.reason?' ('+tr(x.reason)+')':'')).join(', '),r.low.join(', '),r.posm.map(x=>x[0]+': '+tr(x[1])+(x[1]!=='มี'&&x[2]===FIX?L(' แก้แล้ว',', corrected'):'')).join(', '),r.issues.map(x=>tr(x.type)+': '+x.detail).join(', ')]));
+  const T=[[...L(['วันที่','เวลา','เลขสาขา','สาขา','จังหวัด'],['Date','Time','Store no.','Store','Province']),...who,...L(['Perfect Store','แบบสาขา','การจัดเรียง','หมายเหตุ','รูปหลังแก้','สินค้าที่เช็ค','สินค้าหมด','OSA','รายการที่หมด','เหลือน้อย','ป้ายและสื่อ','ปัญหา'],['Perfect Store','Store type','Planogram','Remark','Corrected photo','Products checked','Out of stock','OSA','Out-of-stock products','Low stock','POSM','Issues'])]].concat(A.map(r=>[ymd(r.at),clock(r.at),r.storeNo,nm(r.store),r.province,...(CLIENT?[]:[r.staff]),isPs(r.storeNo)?'Yes':'No',r.type||'',planOf(r)?planName(planOf(r)):'',lines(r).map(x=>(x.sku?x.sku+': ':'')+planName(x.status)+(x.reason?' ('+tr(x.reason)+')':'')).join(', '),r.shelf.some(s=>s.after)?L('มี','Yes'):'',r.checked,r.oos.length,pct(r.checked-r.oos.length,r.checked),r.oos.map(x=>x.sku+(x.reason?' ('+tr(x.reason)+')':'')).join(', '),r.low.join(', '),r.posm.map(x=>x[0]+': '+tr(x[1])+(x[1]!=='มี'&&x[2]===FIX?L(' แก้แล้ว',', corrected'):'')).join(', '),r.issues.map(x=>tr(x.type)+': '+x.detail).join(', ')]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Sedaap report '+U.from+' to '+U.to+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
  reload(){refresh(true)},close,logout(){pin='';D=null;err='';box.set('');history.replaceState(null,'',location.pathname);draw()},
  clear(){const same=U.rg==='month',t=U.tab;U=base();U.tab=t;same?draw():refresh()},
@@ -480,7 +486,7 @@ document.addEventListener('change',e=>{
   const k=e.target.dataset.c,v=e.target.value;if(!k)return;
   if(k==='rg')return range(v)?refresh():draw();
   if(k==='store'){U.store=v;return draw()}
-  if(k==='prov'){U.prov=v;const s=D.stores.find(x=>x.no===U.store);if(s&&v&&s.province!==v)U.store='';return draw()}
+  if(k==='prov'||k==='ps'){U[k]=v;const s=D.stores.find(x=>x.no===U.store);if(s&&!pass(Object.assign({},s)))U.store='';return draw()}
   if(!v)return;if(k==='day')U.from=U.to=v;else U[k]=v;refresh();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
