@@ -359,7 +359,7 @@ const MAP=(()=>{
   const land=PROV.map(p=>({n:L(p[0],p[1]),c:km(...p[2]),q:p[3].map(a=>km(...a))}));
   let S=[],zone='',sel='',W=0,H=0,cam={x:0,y:0,s:6,yaw:-.35,p:.92},to=Object.assign({},cam),raf=0,seen=false,grow=0,T0=0,hit=[],month='',zoom=1;
   const short=s=>nm(s.name).replace(/^makro\s*(food\s*service)?\s*-?\s*/i,'');
-  const near=()=>S.filter(s=>!zone||s.zone===zone);
+  const AG=PAGE==='agency',grp=s=>AG?who(s.staff):s.zone,near=()=>S.filter(s=>!zone||grp(s)===zone);
   const P=(X,Y,z)=>{const a=X-cam.x,b=Y-cam.y,c=Math.cos(cam.yaw),d=Math.sin(cam.yaw);return[W/2+(a*c-b*d)*cam.s,H*.56-(a*d+b*c)*cam.s*Math.sin(cam.p)-(z||0)*Math.cos(cam.p),a*d+b*c]};
   function fit(){
     const a=near();if(!a.length||!W)return;const c=Math.cos(to.yaw),d=Math.sin(to.yaw),u=a.map(s=>s.k[0]*c-s.k[1]*d),v=a.map(s=>s.k[0]*d+s.k[1]*c),m=q=>[Math.min(...q),Math.max(...q)],[u0,u1]=m(u),[v0,v1]=m(v),U1=(u0+u1)/2,V1=(v0+v1)/2;
@@ -379,7 +379,7 @@ const MAP=(()=>{
     /* แท่ง */
     const r=Math.max(W<600?6:8,Math.min(17,cam.s*.95)),lh=r*1.35,A=S.map(s=>({s,p:P(s.k[0],s.k[1])})).sort((a,b)=>b.p[2]-a.p[2]);hit=[];
     A.forEach(({s,p})=>{
-      const off=zone&&s.zone!==zone,c=TONE[tone(s.n,s.need)],lv=Math.min(4,s.n/s.need*4),h=Math.max(4,lv*lh*(still?1:grow))*Math.cos(cam.p)*1.55,X=p[0],Y=p[1],rr=off?r*.7:r;
+      const off=zone&&grp(s)!==zone,c=TONE[tone(s.n,s.need)],lv=Math.min(4,s.n/s.need*4),h=Math.max(4,lv*lh*(still?1:grow))*Math.cos(cam.p)*1.55,X=p[0],Y=p[1],rr=off?r*.7:r;
       if(X<-30||X>W+30||Y<-30||Y>H+90)return;x.globalAlpha=off?.3:1;
       x.fillStyle='rgba(16,26,58,.17)';x.beginPath();x.ellipse(X+rr*.45,Y+rr*.22,rr*1.25,rr*1.25*e,0,0,7);x.fill();
       if(s.open){const w=still?.5:(t/1500)%1;x.strokeStyle='rgba(47,42,120,'+(1-w)+')';x.lineWidth=3;x.beginPath();x.ellipse(X,Y,rr*(1.2+w*1.5),rr*(1.2+w*1.5)*e,0,0,7);x.stroke()}
@@ -407,11 +407,11 @@ const MAP=(()=>{
   function info(){
     const s=S.find(s=>s.no===sel),b=el.querySelector('.info');
     if(!s){b.innerHTML='<p class="m">'+L('แตะแท่งเพื่อดูชื่อสาขา ลากซ้ายขวาเพื่อหมุนแผนที่ ตำแหน่งสาขาเป็นค่าประมาณ','Select a column to see the store. Drag sideways to rotate. Store positions are approximate.')+'</p>';return}
-    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.perfect?', Perfect Store':'')+(s.staff&&!CLIENT?', '+esc(who(s.staff)):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
+    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone&&!AG?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.perfect?', Perfect Store':'')+(s.staff&&!CLIENT?', '+esc(who(s.staff)):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
   }
   function ui(){
-    const zs=[...new Set(S.map(s=>s.zone).filter(Boolean))];if(zone&&!zs.includes(zone))zone='';
-    el.querySelector('.zchip').innerHTML=zs.length>1?[['',L('ทุกโซน','All zones')],...zs.map(z=>[z,z])].map(z=>'<button data-z="'+esc(z[0])+'" aria-pressed="'+(zone===z[0])+'">'+esc(z[1])+'</button>').join(''):'';
+    const zs=[...new Set(S.map(grp).filter(Boolean))];if(AG)zs.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));if(zone&&!zs.includes(zone))zone='';
+    el.querySelector('.zchip').innerHTML=zs.length>1?[['',AG?'ทุกคน':L('ทุกโซน','All zones')],...zs.map(z=>[z,z])].map(z=>'<button data-z="'+esc(z[0])+'" aria-pressed="'+(zone===z[0])+'">'+esc(z[1])+'</button>').join(''):'';
     const a=near(),need=a.length?a[0].need:4,c=[0,0,0,0,0];a.forEach(s=>c[tone(s.n,s.need)]++);
     el.querySelector('.leg').innerHTML=c.map((n,i)=>'<span><i style="background:linear-gradient('+TONE[i][0]+','+TONE[i][1]+')"></i>'+(i===0?L('ยังไม่เข้า','Not visited'):i===4?L('ครบ F'+need,'F'+need+' complete'):L('เข้า '+i+' ครั้ง',i+(i===1?' visit':' visits')))+' <b>'+n+'</b></span>').join('');
     cv.setAttribute('aria-label',L('แผนที่สาขา ','Store map, ')+month+': '+el.querySelector('.leg').textContent);info();
