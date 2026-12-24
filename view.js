@@ -5,7 +5,7 @@ const API='https://script.google.com/macros/s/AKfycbygBHRlnJDg2Oc1dnWNBv3sLyrPue
 const PAGE=document.body.dataset.page,SUP=PAGE==='sup',CLIENT=PAGE==='client',OPEN=!SUP,KEY='sedaap:view:'+PAGE;
 const TZ='Asia/Bangkok',LOC=CLIENT?'en-GB':'th-TH';
 const L=(t,e)=>CLIENT?e:t;                       // หน้าลูกค้าเป็นภาษาอังกฤษ
-const EN={'สินค้า':'Product','โปรโมชั่น':'Promotion','ราคา':'Price','พื้นที่ Shelf / Display':'Shelf / display space','อื่น ๆ':'Other','หมดทั้งสาขา':'Out of stock in the store','มีหลังร้าน รอเติม':'In back store, awaiting refill','สั่งแล้ว รอของส่ง':'Ordered, awaiting delivery','สาขาไม่รับสินค้านี้':'Not listed at this store','มี':'Available','ไม่มี':'Missing','ชำรุด':'Damaged','พื้นที่ไม่พอ':'Not enough shelf space','สาขาไม่ให้ย้าย':'Store did not allow the move','ของไม่พอเต็มชั้น':'Not enough stock to fill the shelf','ไม่พบสินค้าบนชั้น':'Product not on shelf'};
+const EN={'สินค้า':'Product','โปรโมชั่น':'Promotion','ราคา':'Price','พื้นที่ Shelf / Display':'Shelf / display space','อื่น ๆ':'Other','หมดทั้งสาขา':'Out of stock in the store','มีหลังร้าน รอเติม':'In back store, awaiting refill','มีหลังร้าน แต่หาไม่เจอ':'In back store, could not be located','สั่งแล้ว รอของส่ง':'Ordered, awaiting delivery','สาขาไม่รับสินค้านี้':'Not listed at this store','มี':'Available','ไม่มี':'Missing','ชำรุด':'Damaged','พื้นที่ไม่พอ':'Not enough shelf space','สาขาไม่ให้ย้าย':'Store did not allow the move','ของไม่พอเต็มชั้น':'Not enough stock to fill the shelf','ไม่พบสินค้าบนชั้น':'Product not on shelf'};
 const tr=v=>CLIENT&&EN[v]||v;
 const TITLE={sup:'ดูแลทีมจัดเรียง',agency:'แดชบอร์ดทีมจัดเรียง',client:'Merchandiser Dashboard'}[PAGE];
 (document.querySelector('meta[name=theme-color]')||{}).content='#C2141B';document.title='Mi Sedaap '+TITLE;document.documentElement.lang=L('th','en');
@@ -294,7 +294,7 @@ const sec=(i,note,body)=>'<section class="sec box"><div class="hd"><i>'+(i+1)+'<
 const isPs=no=>!!(D.stores.find(s=>s.no===no)||{}).perfect;
 const pass=x=>(!U.ps||isPs(x.storeNo||x.no)===(U.ps==='y'))&&(!U.store||(x.storeNo||x.no)===U.store)&&(!U.prov||(D.stores.find(s=>s.no===(x.storeNo||x.no))||x).province===U.prov);
 const rows=()=>D.reports.filter(pass);
-const zones=new Set();
+const zones=new Set(),who=n=>String(n||'').replace(/([^\d\s])(\d+)$/,'$1 $2');
 /* สาขาที่เช็คอินแล้วแต่ยังไม่ส่งรายงาน */
 const openAt=no=>(D.live||[]).filter(v=>v.no===no&&v.open).sort(last)[0],been=no=>(D.live||[]).some(v=>v.no===no);
 const liveTag=v=>ymd(v.at)===today()?'<span class="tag y">'+L('อยู่ในสาขา','In store now')+'</span><br><span class="m">'+L('เข้า ','since ')+clock(v.at)+'</span>':'<span class="tag r">'+L('ยังไม่ส่งรายงาน','Report pending')+'</span><br><span class="m">'+day(v.at)+'</span>';
@@ -337,12 +337,12 @@ function dashMain(){
   const tc=by(iss,x=>x.x.type),ty=[...new Set(['สินค้า','โปรโมชั่น','ราคา','พื้นที่ Shelf / Display','อื่น ๆ'].concat(Object.keys(tc)))],tm=Math.max(1,...ty.map(k=>(tc[k]||[]).length));
   h+=sec(3,num(iss.length)+L(' เรื่อง ',' issue'+(iss.length===1?'':'s')+' ')+(n?rep(n):''),'<div class="cols c5">'+ty.map(k=>{const c=(tc[k]||[]).length;return col('i'+k,Math.round(c/tm*100),num(c),tr(k),'','red',0)}).join('')+'</div>'+iss.sort((a,b)=>last(a.r,b.r)).slice(0,3).map(({r,x})=>'<div class="iss">'+issText(x)+'<br><span class="m">'+esc(nm(r.store))+', '+day(r.at)+'</span></div>').join('')+(iss.length>3?'<p class="m" style="padding-top:10px">'+L('แสดง 3 เรื่องล่าสุด ดูทั้งหมดได้ในไฟล์ดาวน์โหลด','Showing the latest 3. The full list is in the download.')+'</p>':''));
   /* รายสาขา: ขึ้นครบทุกสาขา */
-  h+='</div><section class="box"><h2>'+L('ผลรายโซน','Results by zone')+'</h2><p class="m">'+L('แตะโซนเพื่อดูสาขา','Select a zone to see its stores')+'</p><div class="zones">'+Object.entries(by(S,s=>s.zone||s.province||L('ไม่ระบุโซน','No zone'))).sort((a,b)=>b[1].length-a[1].length).map(([z,ss])=>{
+  h+='</div><section class="box"><h2>'+L('ผลราย Merchandiser','Results by zone')+'</h2><p class="m">'+L('แตะชื่อเพื่อดูสาขาที่ดูแล','Select a zone to see its stores')+'</p><div class="zones">'+Object.entries(by(S,s=>CLIENT?s.zone||s.province||'No zone':who(s.staff)||'ยังไม่ระบุคนดูแล')).sort((a,b)=>CLIENT?b[1].length-a[1].length:a[0].localeCompare(b[0],'en',{numeric:true})).map(([z,ss])=>{
     const a=ss.flatMap(s=>G[s.no]||[]),v=sum(ss,s=>cap(s.no)),w=ss.length*D.f4.need,c=sum(a,x=>x.checked),p=a.flatMap(x=>x.posm),i=sum(a,x=>x.issues.length),on=zones.has(z)||!!U.store;
     return '<div class="zone"><button data-a="zone" data-k="'+esc(z)+'" aria-expanded="'+on+'"><span class="zn"><b>'+esc(z)+'</b><span class="m">'+L('เข้าแล้ว '+v+' จาก '+w+' ครั้ง, '+ss.length+' สาขา',v+' of '+w+' visits, '+ss.length+' stores')+'</span><span class="tube"><i class="'+(v>=w?'g':'')+'" style="width:'+v/w*100+'%"></i></span></span><span class="zk"><span class="m">OSA</span><b>'+pct(c-sum(a,x=>x.oos.length),c)+'</b></span><span class="zk"><span class="m">POSM</span><b>'+pct(p.filter(good).length,p.length)+'</b></span><span class="zk"><span class="m">'+L('ปัญหา','Issues')+'</span><b>'+i+'</b></span><span class="arr" aria-hidden="true"></span></button>'+(on?storeTable(ss,G):'')+'</div>'}).join('')+'</div></section>';
   if(!CLIENT){
     const V=D.visits.filter(v=>v.status!=='Cancelled'&&pass(v)),T=D.staff.map(n=>{const vs=V.filter(v=>v.staff===n),dn=vs.filter(v=>v.outAt),mine=S.filter(s=>s.staff.toLowerCase()===n.toLowerCase());return{n,mine,vs,hit:sum(mine,s=>cap(s.no)),avg:dn.length?Math.round(sum(dn,mins)/dn.length):null,bad:vs.filter(v=>!v.outAt&&ymd(v.inAt)<today()).length}}).filter(t=>t.mine.length||t.vs.length);
-    h+='<section class="box"><h2>เช็คอินและเช็คเอาท์ของน้อง</h2><div class="tw"><table><thead><tr><th>พนักงาน</th><th class="n">เช็คอิน</th><th class="n">F4 เดือน'+monthName()+'</th><th class="n">เวลาเฉลี่ยต่อสาขา</th><th class="n">ลืมเช็คเอาท์</th></tr></thead><tbody>'+T.map(t=>'<tr><td>'+esc(t.n)+'</td><td class="n">'+t.vs.length+'</td><td class="n">'+t.hit+' / '+t.mine.length*D.f4.need+'</td><td class="n">'+(t.avg===null?'-':dur(t.avg))+'</td><td class="n">'+(t.bad?'<span class="tag r">'+t.bad+'</span>':'0')+'</td></tr>').join('')+'</tbody></table></div></section>';
+    h+='<section class="box"><h2>เช็คอินและเช็คเอาท์ของน้อง</h2><div class="tw"><table><thead><tr><th>พนักงาน</th><th class="n">เช็คอิน</th><th class="n">F4 เดือน'+monthName()+'</th><th class="n">เวลาเฉลี่ยต่อสาขา</th><th class="n">ลืมเช็คเอาท์</th></tr></thead><tbody>'+T.map(t=>'<tr><td>'+esc(who(t.n))+'</td><td class="n">'+t.vs.length+'</td><td class="n">'+t.hit+' / '+t.mine.length*D.f4.need+'</td><td class="n">'+(t.avg===null?'-':dur(t.avg))+'</td><td class="n">'+(t.bad?'<span class="tag r">'+t.bad+'</span>':'0')+'</td></tr>').join('')+'</tbody></table></div></section>';
   }
   return h;
 }
@@ -407,7 +407,7 @@ const MAP=(()=>{
   function info(){
     const s=S.find(s=>s.no===sel),b=el.querySelector('.info');
     if(!s){b.innerHTML='<p class="m">'+L('แตะแท่งเพื่อดูชื่อสาขา ลากซ้ายขวาเพื่อหมุนแผนที่ ตำแหน่งสาขาเป็นค่าประมาณ','Select a column to see the store. Drag sideways to rotate. Store positions are approximate.')+'</p>';return}
-    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.perfect?', Perfect Store':'')+(s.staff&&!CLIENT?', '+esc(s.staff):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
+    b.innerHTML='<div><b>'+esc(nm(s.name))+'</b><span class="m">Makro '+esc(s.no)+(s.zone?', '+L('โซน ','Zone ')+esc(s.zone):'')+(s.perfect?', Perfect Store':'')+(s.staff&&!CLIENT?', '+esc(who(s.staff)):'')+'</span></div>'+f4Tag(s.n,s.need)+(s.open?'<span class="tag y">'+L('อยู่ในสาขาตอนนี้','In store now')+'</span>':'')+(s.rep?'<button class="lk" data-a="store" data-k="'+esc(s.no)+'">'+L('ดูรายงาน','View reports')+'</button>':'');
   }
   function ui(){
     const zs=[...new Set(S.map(s=>s.zone).filter(Boolean))];if(zone&&!zs.includes(zone))zone='';
@@ -587,7 +587,7 @@ const ACT={
  st(k){U.st=U.st===k?'':k;U.tab='team';draw()},tab(k){U.tab=k;draw()},
  visit(k){const v=D.visits.find(x=>x.id===k);open(esc(nm(v.store)),visitHtml(v))},
  report(k){const r=D.reports.find(x=>x.id===k),v=D.visits&&D.visits.find(x=>x.reportId===k);open(esc(nm(r.store)),v?visitHtml(v):reportHtml(r))},
- store(k){const A=rows().filter(r=>r.storeNo===k).sort(last);open(esc(nm(A[0].store)),A.slice(0,10).map(r=>'<h3 style="margin-top:18px">'+day(r.at,{weekday:'long'})+' '+clock(r.at)+(r.staff?' <span class="m">'+esc(r.staff)+'</span>':'')+'</h3>'+reportHtml(r)).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 0">'))},
+ store(k){const A=rows().filter(r=>r.storeNo===k).sort(last);open(esc(nm(A[0].store)),A.slice(0,10).map(r=>'<h3 style="margin-top:18px">'+day(r.at,{weekday:'long'})+' '+clock(r.at)+(r.staff?' <span class="m">'+esc(who(r.staff))+'</span>':'')+'</h3>'+reportHtml(r)).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 0">'))},
  async photo(k,b){
   if(!k)return;const a=album;open(esc(a?(albums().find(x=>x.k===a)||{name:''}).name:b.dataset.cap),(a?'<p style="padding-top:12px">'+esc(b.dataset.cap)+'</p>':'')+(a?'<button class="lk" data-a="album" data-k="'+esc(a)+'">'+L('กลับไปแกลเลอรี','Back to gallery')+'</button>':'')+'<img class="big" alt="" src="'+(pics[k]||'')+'"><p class="none" id="pl">'+L('กำลังโหลดรูปชัด','Loading full photo')+'</p>');
   let u=await cget('f-'+k);
